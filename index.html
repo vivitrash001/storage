@@ -42,6 +42,7 @@ input[type=text],input[type=password],input[type=number],select{
 .list .size{color:var(--muted);font-size:13px;white-space:nowrap}
 .list input[type=checkbox]{width:22px;height:22px;flex:none}
 .ico{width:22px;text-align:center;flex:none}
+.thumb{width:48px;height:48px;flex:none;border-radius:8px;object-fit:cover;background:var(--hover);cursor:pointer}
 .drop{border:2px dashed var(--line);border-radius:14px;padding:18px;text-align:center;color:var(--muted)}
 .drop.over{border-color:var(--accent);color:var(--accent);background:var(--hover)}
 .bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);
@@ -330,6 +331,20 @@ function renderCrumbs(){
   mk(state.repo.split('/')[1],'');
   parts.forEach((p,i)=>{ c.appendChild(document.createTextNode(' / ')); mk(p, parts.slice(0,i+1).join('/')); });
 }
+// ---------- 缩略图 ----------
+const thumbCache=new Map(); const thumbQ=[]; let thumbBusy=0;
+function pumpThumbs(){
+  while(thumbBusy<4 && thumbQ.length){
+    const img=thumbQ.shift(); if(!img.isConnected) continue;
+    const key=state.repo+':'+img.dataset.path+':'+img.dataset.sha;
+    if(thumbCache.has(key)){ img.src=thumbCache.get(key); continue; }
+    thumbBusy++;
+    raw(img.dataset.path).then(b=>{ const u=URL.createObjectURL(b); thumbCache.set(key,u); if(img.isConnected) img.src=u; })
+      .catch(()=>{}).finally(()=>{ thumbBusy--; pumpThumbs(); });
+  }
+}
+const thumbObs = new IntersectionObserver(es=>{ for(const e of es) if(e.isIntersecting){ thumbObs.unobserve(e.target); thumbQ.push(e.target); } pumpThumbs(); }, {rootMargin:'300px'});
+
 function renderList(){
   const ul=$('list'); ul.innerHTML='';
   if(!state.items.length){ ul.innerHTML='<li class="muted">这里是空的</li>'; }
@@ -337,7 +352,11 @@ function renderList(){
     const li=document.createElement('li');
     const cb=document.createElement('input'); cb.type='checkbox'; cb.dataset.path=it.path; cb.dataset.type=it.type;
     if(it._new) cb.disabled=true; cb.onchange=updateBar;
-    const ico=document.createElement('span'); ico.className='ico'; ico.textContent = it.type==='dir'?'📁':(/\.(jpe?g|png|gif|webp|heic)$/i.test(it.name)?'🖼️':'📄');
+    let ico;
+    if(it.type==='file' && /\.(jpe?g|png|gif|webp|avif|bmp)$/i.test(it.name) && it.size<=3*1048576){
+      ico=document.createElement('img'); ico.className='thumb'; ico.alt=''; ico.dataset.path=it.path; ico.dataset.sha=it.sha||'';
+      ico.onclick=()=>openFile(it.path); thumbObs.observe(ico);
+    } else { ico=document.createElement('span'); ico.className='ico'; ico.textContent = it.type==='dir'?'📁':(/\.(jpe?g|png|gif|webp|heic)$/i.test(it.name)?'🖼️':'📄'); }
     const nm=document.createElement('span'); nm.className='name'+(it.type==='dir'?' dir':''); nm.textContent=it.name+(it._new?'（新）':'');
     if(it.type==='dir') nm.onclick=()=>go(it.path);
     else if(!it._new){ nm.style.cursor='pointer'; nm.onclick=()=>openFile(it.path); }
