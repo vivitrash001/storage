@@ -155,6 +155,7 @@ body.editing #list input[type=checkbox]{display:block}
           <span class="title" id="vTitle"></span>
           <button class="btn" id="btnPrev" title="上一个">‹</button>
           <button class="btn" id="btnNext" title="下一个">›</button>
+          <button class="btn" id="btnVEdit">修改</button>
           <button class="btn danger" id="btnVDel">删除</button>
         </div>
         <div class="vbody" id="vBody"></div>
@@ -167,7 +168,7 @@ body.editing #list input[type=checkbox]{display:block}
   <section class="card hidden ed" id="editor">
     <div class="vhead">
       <button class="btn" id="btnEdCancel">← 取消</button>
-      <span class="title">写新文件</span>
+      <span class="title" id="edTitle">写新文件</span>
       <button class="btn primary" id="btnEdSave">保存</button>
     </div>
     <input type="text" id="edName" placeholder="文件名">
@@ -477,7 +478,7 @@ window.addEventListener('dragover', e=>e.preventDefault()); window.addEventListe
 const isImg = n => /\.(jpe?g|png|gif|webp|svg|bmp|ico|avif)$/i.test(n);
 const isMd = n => /\.(md|markdown)$/i.test(n);
 const isText = n => /\.(txt|json|jsonl|js|mjs|ts|css|html?|xml|ya?ml|toml|csv|tsv|py|sh|log|ini|cfg|gitignore|gitkeep|nojekyll)$/i.test(n) || !/\.[^./]+$/.test(n);
-let viewUrl=null, viewPath=null;
+let viewUrl=null, viewPath=null, viewText=null;
 async function raw(path){
   const r = await fetch(`${API}/repos/${state.repo}/contents/${encPath(path)}?ref=${encodeURIComponent(state.branch)}`,
     { headers:{'Authorization':'Bearer '+state.token,'Accept':'application/vnd.github.raw','X-GitHub-Api-Version':'2022-11-28'}, cache:'no-store' });
@@ -514,6 +515,7 @@ async function openFile(path, replace){
   $('vFoot').innerHTML=''; if(it){ const parts=[fmtSize(it.size)]; if(it._mod) parts.push('修改 '+fmtDate(it._mod)); if(it._cre) parts.push('上传 '+fmtDate(it._cre));
     $('vFoot').textContent=parts.filter(Boolean).join(' · ');
     if(it.html_url){ const a=document.createElement('a'); a.href=it.html_url; a.target='_blank'; a.rel='noopener'; a.textContent='在 GitHub 打开'; $('vFoot').appendChild(a); } }
+  viewText=null; $('btnVEdit').classList.add('hidden');
   const body=$('vBody'); body.innerHTML='<div class="muted">读取中…</div>';
   if(viewUrl){ URL.revokeObjectURL(viewUrl); viewUrl=null; }
   try{
@@ -522,10 +524,10 @@ async function openFile(path, replace){
     if(isImg(name)){ viewUrl=URL.createObjectURL(blob); const img=new Image(); img.src=viewUrl; img.alt=name; body.innerHTML=''; body.appendChild(img); }
     else if(/\.pdf$/i.test(name)){ viewUrl=URL.createObjectURL(new Blob([blob],{type:'application/pdf'}));
       body.innerHTML=`<a href="${viewUrl}" target="_blank" rel="noopener">打开 PDF</a>`; }
-    else if(isMd(name)){ const d=document.createElement('div'); d.className='md'; d.innerHTML=mdToHtml(await blob.text()); body.innerHTML=''; body.appendChild(d); }
+    else if(isMd(name)){ const t=await blob.text(); viewText=t; $('btnVEdit').classList.remove('hidden'); const d=document.createElement('div'); d.className='md'; d.innerHTML=mdToHtml(t); body.innerHTML=''; body.appendChild(d); }
     else if(isText(name) || blob.size<300000){ const t=await blob.text();
       if(/\u0000/.test(t.slice(0,2000))) body.innerHTML='<div class="muted">这个文件不能在这里预览。</div>';
-      else { const pre=document.createElement('pre'); pre.textContent=t; body.innerHTML=''; body.appendChild(pre); } }
+      else { viewText=t; $('btnVEdit').classList.remove('hidden'); const pre=document.createElement('pre'); pre.textContent=t; body.innerHTML=''; body.appendChild(pre); } }
     else body.innerHTML='<div class="muted">这个文件不能在这里预览。</div>';
   }catch(e){ body.innerHTML='<div class="muted">读取失败：'+esc(e.message)+'</div>'; }
 }
@@ -569,18 +571,25 @@ async function suggest(kind){
   used[kind].add(i); suggKind=kind; $('suggText').textContent=L[i]; $('sugg').classList.remove('hidden');
 }
 const today = () => { const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
-function openEditor(){
-  $('browser').classList.add('hidden'); $('bar').classList.add('hidden'); $('editor').classList.remove('hidden');
-  $('edName').value = today()+'-信.md'; $('edText').value=''; $('sugg').classList.add('hidden');
+let edCtx={};
+function openEditor(edit){
+  const fromViewer = !$('viewer').classList.contains('hidden');
+  edCtx = { fromViewer, path: edit?edit.path:null, orig: edit?edit.text:'' };
+  $('browser').classList.add('hidden'); $('bar').classList.add('hidden'); $('viewer').classList.add('hidden'); $('editor').classList.remove('hidden');
+  $('edTitle').textContent = edit?'修改文件':'写新文件';
+  $('edName').value = edit?edit.path.split('/').pop():today()+'-信.md'; $('edText').value=edit?edit.text:''; $('sugg').classList.add('hidden');
   $('edWhere').textContent = '存到：'+state.repo.split('/')[1]+'/'+(state.path?state.path+'/':'');
   history.pushState({ed:1},'','#edit'); setTimeout(()=>$('edText').focus(),50);
 }
 function closeEditor(fromPop){
   if(!fromPop && location.hash==='#edit'){ history.back(); return; }
-  $('editor').classList.add('hidden'); $('browser').classList.remove('hidden'); updateBar();
+  $('editor').classList.add('hidden');
+  if(edCtx.fromViewer) $('viewer').classList.remove('hidden'); else { $('browser').classList.remove('hidden'); updateBar(); }
+  const after=edCtx.after; edCtx={}; if(after) after();
 }
-$('btnNewFile').onclick = openEditor;
-$('btnEdCancel').onclick = () => { if($('edText').value.trim() && !confirm('还没保存，确定不要了？')) return; closeEditor(); };
+$('btnNewFile').onclick = () => openEditor();
+$('btnVEdit').onclick = () => { if(viewText!==null && viewPath) openEditor({path:viewPath, text:viewText}); };
+$('btnEdCancel').onclick = () => { if($('edText').value!==edCtx.orig && $('edText').value.trim() && !confirm('还没保存，确定不要了？')) return; closeEditor(); };
 $('btnLove').onclick = () => suggest('love');
 $('btnJoke').onclick = () => suggest('joke');
 $('btnAgain').onclick = () => suggest(suggKind);
@@ -593,12 +602,17 @@ $('btnEdSave').onclick = async () => {
   let name=$('edName').value.trim().replace(/[\\/]/g,'-'); const text=$('edText').value;
   if(!name){ toast('先起个文件名'); return; } if(!/\.[^.]+$/.test(name)) name+='.md';
   if(!text.trim()){ toast('还什么都没写'); return; }
-  if(state.items.some(i=>i.name===name) && !confirm(name+' 已经存在，要覆盖吗？')) return;
+  const oldPath=edCtx.path, newPath=(state.path?state.path+'/':'')+name;
+  if(newPath!==oldPath && state.items.some(i=>i.name===name) && !confirm(name+' 已经存在，要覆盖吗？')) return;
+  if(oldPath && newPath===oldPath && text===edCtx.orig){ closeEditor(); return; }
   const btn=$('btnEdSave'); btn.disabled=true; btn.textContent='保存中…';
   try{
     const bytes=new TextEncoder().encode(text.endsWith('\n')?text:text+'\n'); let bin=''; bytes.forEach(x=>bin+=String.fromCharCode(x));
-    await commit([{path:(state.path?state.path+'/':'')+name, content:btoa(bin)}], `新建 ${name}（小仓管）`);
-    toast('存好了：'+name); closeEditor(); go(state.path);
+    const changes=[{path:newPath, content:btoa(bin)}]; if(oldPath && oldPath!==newPath) changes.push({path:oldPath, content:null});
+    await commit(changes, oldPath?`修改 ${name}（小仓管）`:`新建 ${name}（小仓管）`);
+    toast('存好了：'+name);
+    if(edCtx.fromViewer){ await go(state.path); edCtx.after=()=>openFile(newPath,true); } else edCtx.after=()=>go(state.path);
+    closeEditor();
   }catch(e){ toast('保存失败：'+e.message,6000); }
   finally{ btn.disabled=false; btn.textContent='保存'; }
 };
