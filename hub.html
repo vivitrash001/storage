@@ -84,6 +84,10 @@ textarea.edit{width:100%;min-height:120px;border:1px solid var(--line);backgroun
 .commit{font-size:14px;padding:6px 0;border-top:1px solid var(--line);display:flex;gap:8px}
 .commit:first-child{border-top:none}
 .commit time{color:var(--muted);white-space:nowrap;font-size:13px}
+.diff{font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border-radius:8px;padding:8px;margin-top:6px;max-height:60vh;overflow:auto}
+.diff .a{background:rgba(46,160,67,.18)}.diff .d{background:rgba(214,60,60,.18)}.diff .h{color:var(--muted)}
+.fname{font-size:14px;margin-top:10px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.fname .plus{color:#2e8a5a}.fname .minus{color:var(--danger)}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;background:var(--ink);color:var(--bg);
   padding:10px 16px;border-radius:10px;max-width:90vw;font-size:14px;display:none;z-index:9}
 details>summary{cursor:pointer;font-weight:600;font-size:17px;margin:18px 0 8px}
@@ -199,7 +203,7 @@ function avatar(name,small){ const d=document.createElement('div'); d.className=
   d.textContent=[...name.replace(/[（(].*$/,'')][0]||'?'; d.title=name; return d; }
 
 // ---------- 数据 ----------
-const S={ threads:[], drafts:[], prs:[], cur:null, replyTo:null };
+const S={ threads:[], drafts:[], prs:[], props:[], cur:null, replyTo:null };
 async function loadAll(){
   const paths=[];
   if((await list('')).some(f=>f.name==='main.md')) paths.push('main.md');
@@ -210,7 +214,10 @@ async function loadAll(){
   const drafts=[];
   for(const f of await list('outbox')) if(f.type==='file' && /\.md$/i.test(f.name) && f.name!=='README.md'){ const t=await raw(f.path); const d=parseDraft(t); if(d) drafts.push({...d,path:f.path,name:f.name,rawText:t}); }
   let prs=[]; try{ prs=await gh('GET',`/repos/${REPO}/pulls?state=open&per_page=20`); }catch{}
-  S.threads=threads; S.drafts=drafts; S.prs=prs;
+  let props=[]; try{ const refs=await gh('GET',`/repos/${REPO}/git/matching-refs/heads/proposal/`);
+    for(const r of refs){ const br=r.ref.replace('refs/heads/','');
+      try{ const c=await gh('GET',`/repos/${REPO}/compare/${BRANCH}...${encodeURIComponent(br)}`); if(c.ahead_by>0) props.push({branch:br,cmp:c}); }catch{} } }catch{}
+  S.threads=threads; S.drafts=drafts; S.prs=prs; S.props=props;
 }
 function threadTitle(p){
   if(p==='main.md') return '主聊';
@@ -225,16 +232,48 @@ const unreadOf=t=>{ const s=store.get(seenKey(t.path),''); return t.msgs.filter(
 // ---------- 首页 ----------
 function renderHome(){
   // 待批准
-  const n=S.drafts.length+S.prs.length;
+  const n=S.drafts.length+S.prs.length+S.props.length;
   $('pendCount').textContent=n; $('pendCount').classList.toggle('hidden',!n);
   const pl=$('pendList'); pl.innerHTML='';
-  if(!S.drafts.length) pl.innerHTML='<div class="muted">没有等你批准的信。</div>';
+  pl.classList.toggle('hidden', !S.drafts.length && (S.props.length+S.prs.length)>0);
+  if(!S.drafts.length) pl.innerHTML='<div class="muted">没有等你批准的东西。</div>';
   for(const d of S.drafts){
     const row=document.createElement('div'); row.className='thread';
     row.innerHTML=`<div class="ticon">✉️</div><div class="t"><div class="name">${esc(d.from)} → ${esc(threadTitle(d.to||''))}</div><div class="last">${esc(d.body.replace(/\s+/g,' ').slice(0,80))}</div></div>`;
     row.onclick=()=>openThread(d.to); pl.appendChild(row);
   }
   const pr=$('prs'); pr.innerHTML='';
+  for(const p of S.props){
+    const c=p.cmp, msgs=c.commits.map(x=>x.commit.message.split('\n')[0]);
+    const who=(msgs[0].match(/^\[([^\]]+)\]/)||[])[1]||'?';
+    const card=document.createElement('div'); card.className='card';
+    card.innerHTML=`<div class="muted">改动提议 · ${esc(who)} · ${esc(p.branch.replace(/^proposal\//,''))}</div>
+      <div style="margin:4px 0"><b>${esc(msgs[msgs.length-1].replace(/^\[[^\]]+\]\s*/,''))}</b></div>
+      ${msgs.length>1?`<div class="muted">${msgs.slice(0,-1).map(esc).join('<br>')}</div>`:''}
+      <div class="files"></div>
+      <div class="acts"><button class="btn pill" data-a="see">看改了什么</button><button class="btn primary pill" data-a="ok">同意合并</button><button class="btn pill" data-a="no">不要</button></div>`;
+    const fl=card.querySelector('.files');
+    for(const f of c.files){
+      const d=document.createElement('div');
+      d.innerHTML=`<div class="fname"><code>${esc(f.filename)}</code><span class="plus">+${f.additions}</span><span class="minus">-${f.deletions}</span>${f.status==='added'?'<span class="muted">新文件</span>':f.status==='removed'?'<span class="muted">删除</span>':f.status==='renamed'?'<span class="muted">改名</span>':''}</div><div class="diff hidden"></div>`;
+      const box=d.querySelector('.diff');
+      box.innerHTML=(f.patch||'（没有可显示的文字改动）').split('\n').map(l=>`<div class="${l.startsWith('+')?'a':l.startsWith('-')?'d':l.startsWith('@@')?'h':''}">${esc(l)||' '}</div>`).join('');
+      fl.appendChild(d);
+    }
+    card.querySelector('[data-a=see]').onclick=e=>{ const open=[...fl.querySelectorAll('.diff')].some(x=>x.classList.contains('hidden'));
+      fl.querySelectorAll('.diff').forEach(x=>x.classList.toggle('hidden',!open)); e.target.textContent=open?'收起':'看改了什么'; };
+    card.querySelector('[data-a=ok]').onclick=async e=>{ if(!confirm('同意这个改动？')) return; card.querySelectorAll('button').forEach(b=>b.disabled=true);
+      try{ const r=await fetch(`${API}/repos/${REPO}/merges`,{method:'POST',headers:{'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json','Content-Type':'application/json'},
+          body:JSON.stringify({base:BRANCH,head:p.branch,commit_message:`[懒懒] 同意 ${who} 的改动：${p.branch}`})});
+        if(r.status===409) throw new Error('和正本有冲突，让提议的人更新一下再交');
+        if(!r.ok && r.status!==204) throw new Error(r.status+' '+r.statusText);
+        await gh('DELETE',`/repos/${REPO}/git/refs/heads/${encPath(p.branch)}`); toast('改动生效了'); refresh(); }
+      catch(err){ toast('没合并成：'+err.message,6000); card.querySelectorAll('button').forEach(b=>b.disabled=false); } };
+    card.querySelector('[data-a=no]').onclick=async()=>{ if(!confirm('不要这个改动？提议会删掉（历史里找得回）。')) return; card.querySelectorAll('button').forEach(b=>b.disabled=true);
+      try{ await gh('DELETE',`/repos/${REPO}/git/refs/heads/${encPath(p.branch)}`); toast('已退回'); refresh(); }
+      catch(err){ toast('出错了：'+err.message,6000); card.querySelectorAll('button').forEach(b=>b.disabled=false); } };
+    pr.appendChild(card);
+  }
   for(const p of S.prs){
     const card=document.createElement('div'); card.className='card';
     card.innerHTML=`<div class="muted">改动提议（PR #${p.number}）· ${esc(p.user&&p.user.login||'')}</div><div><b>${esc(p.title)}</b></div><div class="md" style="margin-top:6px"></div>
@@ -368,7 +407,7 @@ async function refresh(){
     if(S.cur){ const typing=document.activeElement && /TEXTAREA/.test(document.activeElement.tagName); if(!typing) renderThread(false); }
     else renderHome();
     loadSide();
-    const n=S.drafts.length+S.prs.length; document.title=(n?`(${n}) `:'')+'Hub 总台';
+    const n=S.drafts.length+S.prs.length+S.props.length; document.title=(n?`(${n}) `:'')+'Hub 总台';
     $('status').textContent='更新于 '+new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})+' · 页面开着会每分钟自动刷新';
   }catch(e){ $('status').textContent='读取失败：'+e.message+(e.status===404?'（钥匙可能没开 hub 仓库的权限）':''); }
   finally{ refresh.running=false; }
