@@ -220,7 +220,7 @@ async function loadAll(){
   let prs=[]; try{ prs=(await gh('GET',`/repos/${REPO}/pulls?state=open&per_page=20`)).filter(p=>p.head&&p.head.ref!=='ridge-inbox'); }catch{}
   let props=[]; try{ const refs=await gh('GET',`/repos/${REPO}/git/matching-refs/heads/proposal/`);
     for(const r of refs){ const br=r.ref.replace('refs/heads/','');
-      try{ const c=await gh('GET',`/repos/${REPO}/compare/${BRANCH}...${encPath(br)}`); if(c.ahead_by>0) props.push({branch:br,cmp:c}); }catch{} } }catch{}
+      try{ const c=await gh('GET',`/repos/${REPO}/compare/${BRANCH}...${encPath(br)}`); if(c.ahead_by>0){ const all=c.commits.map(x=>x.commit.message).join('\n'); const m=all.match(/（对话：([^）]+)）/); props.push({branch:br,cmp:c,thread:m?m[1]:'main.md'}); } }catch{} } }catch{}
   let bells={}; try{ bells=JSON.parse(await raw('doorbells.json')); }catch{}
   S.threads=threads; S.drafts=drafts; S.prs=prs; S.props=props; S.bells=bells;
 }
@@ -234,21 +234,8 @@ const seenKey=p=>'hub.seen:'+p;
 const lastDate=t=>t.msgs.reduce((a,x)=>x.date>a?x.date:a,'');
 const unreadOf=t=>{ const s=store.get(seenKey(t.path),''); return t.msgs.filter(x=>x.who!==ME && x.date>s && !/^ridge/i.test(x.who)).length; };
 
-// ---------- 首页 ----------
-function renderHome(){
-  // 待批准
-  const n=S.drafts.length+S.prs.length+S.props.length;
-  $('pendCount').textContent=n; $('pendCount').classList.toggle('hidden',!n);
-  const pl=$('pendList'); pl.innerHTML='';
-  pl.classList.toggle('hidden', !S.drafts.length && (S.props.length+S.prs.length)>0);
-  if(!S.drafts.length) pl.innerHTML='<div class="muted">没有等你批准的东西。</div>';
-  for(const d of S.drafts){
-    const row=document.createElement('div'); row.className='thread';
-    row.innerHTML=`<div class="ticon">✉️</div><div class="t"><div class="name">${esc(d.from)} → ${esc(threadTitle(d.to||''))}</div><div class="last">${esc(d.body.replace(/\s+/g,' ').slice(0,80))}</div></div>`;
-    row.onclick=()=>openThread(d.to); pl.appendChild(row);
-  }
-  const pr=$('prs'); pr.innerHTML='';
-  for(const p of S.props){
+// ---------- 改动提议卡片（首页和对话里共用）----------
+function propCard(p){
     const c=p.cmp, msgs=c.commits.map(x=>x.commit.message.split('\n')[0]);
     const who=(msgs[0].match(/^\[([^\]]+)\]/)||[])[1]||'?';
     const card=document.createElement('div'); card.className='card';
@@ -256,7 +243,7 @@ function renderHome(){
       <div style="margin:4px 0"><b>${esc(msgs[msgs.length-1].replace(/^\[[^\]]+\]\s*/,''))}</b></div>
       ${msgs.length>1?`<div class="muted">${msgs.slice(0,-1).map(esc).join('<br>')}</div>`:''}
       <div class="files"></div>
-      <div class="acts"><button class="btn pill" data-a="see">看改了什么</button><button class="btn primary pill" data-a="ok">同意合并</button><button class="btn pill" data-a="no">不要</button></div>`;
+      <div class="acts"><button class="btn pill" data-a="see">看改了什么</button><button class="btn primary pill" data-a="ok">Approve</button><button class="btn pill" data-a="no">Deny</button></div>`;
     const fl=card.querySelector('.files');
     for(const f of c.files){
       const d=document.createElement('div');
@@ -277,8 +264,23 @@ function renderHome(){
     card.querySelector('[data-a=no]').onclick=async()=>{ if(!confirm('不要这个改动？提议会删掉（历史里找得回）。')) return; card.querySelectorAll('button').forEach(b=>b.disabled=true);
       try{ await gh('DELETE',`/repos/${REPO}/git/refs/heads/${encPath(p.branch)}`); toast('已退回'); refresh(); }
       catch(err){ toast('出错了：'+err.message,6000); card.querySelectorAll('button').forEach(b=>b.disabled=false); } };
-    pr.appendChild(card);
+    return card;
+}
+// ---------- 首页 ----------
+function renderHome(){
+  // 待批准
+  const n=S.drafts.length+S.prs.length+S.props.length;
+  $('pendCount').textContent=n; $('pendCount').classList.toggle('hidden',!n);
+  const pl=$('pendList'); pl.innerHTML='';
+  pl.classList.toggle('hidden', !S.drafts.length && (S.props.length+S.prs.length)>0);
+  if(!S.drafts.length) pl.innerHTML='<div class="muted">没有等你批准的东西。</div>';
+  for(const d of S.drafts){
+    const row=document.createElement('div'); row.className='thread';
+    row.innerHTML=`<div class="ticon">✉️</div><div class="t"><div class="name">${esc(d.from)} → ${esc(threadTitle(d.to||''))}</div><div class="last">${esc(d.body.replace(/\s+/g,' ').slice(0,80))}</div></div>`;
+    row.onclick=()=>openThread(d.to); pl.appendChild(row);
   }
+  const pr=$('prs'); pr.innerHTML='';
+  for(const p of S.props) pr.appendChild(propCard(p));
   for(const p of S.prs){
     const card=document.createElement('div'); card.className='card';
     card.innerHTML=`<div class="muted">改动提议（PR #${p.number}）· ${esc(p.user&&p.user.login||'')}</div><div><b>${esc(p.title)}</b></div><div class="md" style="margin-top:6px"></div>
@@ -338,6 +340,8 @@ function renderThread(scroll){
   const main=t.msgs.filter(x=>!(x.who===ME && x.to));
   let lastDay='';
   const dayMark=d=>{ const day=d.slice(0,10); if(day!==lastDay){ lastDay=day; const el=document.createElement('div'); el.className='day'; el.textContent=dayLabel(day); chat.appendChild(el); } };
+  // 等批的改动提议
+  for(const p of S.props.filter(p=>p.thread===S.cur)){ const c=propCard(p); c.style.marginBottom='12px'; chat.appendChild(c); }
   // 待批的草稿
   for(const d of S.drafts.filter(d=>d.to===S.cur)){
     const s=side(d.from);
