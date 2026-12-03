@@ -216,7 +216,7 @@ async function loadAll(){
   let prs=[]; try{ prs=await gh('GET',`/repos/${REPO}/pulls?state=open&per_page=20`); }catch{}
   let props=[]; try{ const refs=await gh('GET',`/repos/${REPO}/git/matching-refs/heads/proposal/`);
     for(const r of refs){ const br=r.ref.replace('refs/heads/','');
-      try{ const c=await gh('GET',`/repos/${REPO}/compare/${BRANCH}...${encodeURIComponent(br)}`); if(c.ahead_by>0) props.push({branch:br,cmp:c}); }catch{} } }catch{}
+      try{ const c=await gh('GET',`/repos/${REPO}/compare/${BRANCH}...${encPath(br)}`); if(c.ahead_by>0) props.push({branch:br,cmp:c}); }catch{} } }catch{}
   S.threads=threads; S.drafts=drafts; S.prs=prs; S.props=props;
 }
 function threadTitle(p){
