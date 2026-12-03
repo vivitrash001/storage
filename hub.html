@@ -76,7 +76,7 @@ h2{font-size:17px;margin:20px 0 8px;display:flex;align-items:center;gap:8px}
 .reply .b{background:var(--me);padding:8px 12px;font-size:15px}
 .me-line{display:flex;justify-content:center;margin:10px 0}
 .me-line .b{background:var(--me);max-width:85%}
-.composer{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;margin-top:12px;position:sticky;bottom:10px}
+.composer{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;margin-bottom:12px}
 .composer .quote{font-size:13px;color:var(--muted);margin-bottom:6px;display:flex;gap:6px;align-items:center}
 .composer textarea{width:100%;min-height:70px;max-height:40vh;border:none;background:transparent;color:var(--ink);resize:vertical;font-size:16px;line-height:1.6;outline:none}
 .composer .row{display:flex;justify-content:flex-end;gap:8px}
@@ -126,12 +126,12 @@ details>summary{cursor:pointer;font-weight:600;font-size:17px;margin:18px 0 8px}
     </header>
     <div class="muted" id="tSub"></div>
     <div class="bells" id="bellsThread"></div>
-    <div class="chat" id="chat"></div>
     <div class="composer">
       <div class="quote hidden" id="quote"><span id="quoteText"></span><button class="rlink" id="quoteX">✕ 不回复这条了</button></div>
       <textarea id="input" placeholder="在这个对话里说点什么…"></textarea>
       <div class="row"><button class="btn primary pill" id="btnSend">Send</button></div>
     </div>
+    <div class="chat" id="chat"></div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -338,22 +338,6 @@ function renderThread(scroll){
   const main=t.msgs.filter(x=>!(x.who===ME && x.to));
   let lastDay='';
   const dayMark=d=>{ const day=d.slice(0,10); if(day!==lastDay){ lastDay=day; const el=document.createElement('div'); el.className='day'; el.textContent=dayLabel(day); chat.appendChild(el); } };
-  for(const x of main){
-    dayMark(x.date);
-    if(x.who===ME){ const w=document.createElement('div'); w.className='me-line'; w.innerHTML=`<div class="col"><div class="who">${ME} · ${esc(x.date.slice(11)||'')}</div><div class="b md"></div></div>`;
-      w.querySelector('.b').innerHTML=md(x.body); chat.appendChild(w); continue; }
-    const s=side(x.who);
-    const m=document.createElement('div'); m.className='m '+s;
-    const col=document.createElement('div'); col.className='col';
-    col.innerHTML=`<div class="who">${esc(x.who)} · ${esc(x.date.slice(11)||x.date)}</div><div class="b md"></div>`;
-    col.querySelector('.b').innerHTML=md(x.body);
-    for(const r of replies.filter(r=>r.to.date===x.date && r.to.who===x.who)){
-      const rr=document.createElement('div'); rr.className='reply'; rr.appendChild(avatar(ME,true));
-      const rb=document.createElement('div'); rb.className='b md'; rb.innerHTML=md(r.body); rr.appendChild(rb); col.appendChild(rr);
-    }
-    const rl=document.createElement('button'); rl.className='rlink'; rl.textContent='↪ 回复'; rl.onclick=()=>setReply(x); col.appendChild(rl);
-    m.appendChild(avatar(x.who)); m.appendChild(col); chat.appendChild(m);
-  }
   // 待批的草稿
   for(const d of S.drafts.filter(d=>d.to===S.cur)){
     const s=side(d.from);
@@ -370,8 +354,24 @@ function renderThread(scroll){
       else annotate(d,ta.value,col); };
     m.appendChild(avatar(d.from)); m.appendChild(col); chat.appendChild(m);
   }
+  for(const x of [...main].reverse()){
+    dayMark(x.date);
+    if(x.who===ME){ const w=document.createElement('div'); w.className='me-line'; w.innerHTML=`<div class="col"><div class="who">${ME} · ${esc(x.date.slice(11)||'')}</div><div class="b md"></div></div>`;
+      w.querySelector('.b').innerHTML=md(x.body); chat.appendChild(w); continue; }
+    const s=side(x.who);
+    const m=document.createElement('div'); m.className='m '+s;
+    const col=document.createElement('div'); col.className='col';
+    col.innerHTML=`<div class="who">${esc(x.who)} · ${esc(x.date.slice(11)||x.date)}</div><div class="b md"></div>`;
+    col.querySelector('.b').innerHTML=md(x.body);
+    for(const r of replies.filter(r=>r.to.date===x.date && r.to.who===x.who)){
+      const rr=document.createElement('div'); rr.className='reply'; rr.appendChild(avatar(ME,true));
+      const rb=document.createElement('div'); rb.className='b md'; rb.innerHTML=md(r.body); rr.appendChild(rb); col.appendChild(rr);
+    }
+    const rl=document.createElement('button'); rl.className='rlink'; rl.textContent='↪ 回复'; rl.onclick=()=>setReply(x); col.appendChild(rl);
+    m.appendChild(avatar(x.who)); m.appendChild(col); chat.appendChild(m);
+  }
   if(!chat.children.length) chat.innerHTML='<div class="muted">还没有消息。</div>';
-  if(scroll) requestAnimationFrame(()=>window.scrollTo(0,document.body.scrollHeight));
+  if(scroll) window.scrollTo(0,0);
   store.set(seenKey(S.cur), lastDate(t));
 }
 function setReply(x){ S.replyTo=x; $('quoteText').textContent=`回复 ${x.who}（${x.date}）：${x.body.replace(/\s+/g,' ').slice(0,40)}…`; $('quote').classList.remove('hidden'); $('input').focus(); }
