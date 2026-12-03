@@ -99,6 +99,7 @@ details>summary{cursor:pointer;font-weight:600;font-size:17px;margin:18px 0 8px}
   <div id="home">
     <header>
       <h1>Hub 总台</h1>
+      <button class="btn primary" id="btnCallHome">叫 Ridge</button>
       <a class="btn" href="./">小仓管</a>
       <button class="btn" id="btnRefresh">刷新</button>
     </header>
@@ -120,6 +121,7 @@ details>summary{cursor:pointer;font-weight:600;font-size:17px;margin:18px 0 8px}
     <header>
       <button class="btn" id="btnBack">← 返回</button>
       <h1 id="tTitle"></h1>
+      <button class="btn primary" id="btnCallThread">叫 Ridge</button>
     </header>
     <div class="muted" id="tSub" style="margin-bottom:10px"></div>
     <div class="chat" id="chat"></div>
@@ -213,7 +215,7 @@ async function loadAll(){
   for(const p of paths){ const text=await raw(p); threads.push({path:p,text,msgs:parseThread(text)}); }
   const drafts=[];
   for(const f of await list('outbox')) if(f.type==='file' && /\.md$/i.test(f.name) && f.name!=='README.md'){ const t=await raw(f.path); const d=parseDraft(t); if(d) drafts.push({...d,path:f.path,name:f.name,rawText:t}); }
-  let prs=[]; try{ prs=await gh('GET',`/repos/${REPO}/pulls?state=open&per_page=20`); }catch{}
+  let prs=[]; try{ prs=(await gh('GET',`/repos/${REPO}/pulls?state=open&per_page=20`)).filter(p=>p.head&&p.head.ref!=='ridge-inbox'); }catch{}
   let props=[]; try{ const refs=await gh('GET',`/repos/${REPO}/git/matching-refs/heads/proposal/`);
     for(const r of refs){ const br=r.ref.replace('refs/heads/','');
       try{ const c=await gh('GET',`/repos/${REPO}/compare/${BRANCH}...${encPath(br)}`); if(c.ahead_by>0) props.push({branch:br,cmp:c}); }catch{} } }catch{}
@@ -413,6 +415,16 @@ async function refresh(){
   finally{ refresh.running=false; }
 }
 $('btnRefresh').onclick=()=>refresh();
+// 叫 Ridge：在「Ridge 信箱」PR 上留一句话，Ridge 会被叫醒
+async function callRidge(where){
+  const note=prompt('想让 Ridge 看什么？（可以不填，直接点确定）','');
+  if(note===null) return;
+  const body=`📣 懒懒叫 Ridge${where?`\n\n对话：\`${where}\``:''}${note.trim()?`\n\n${note.trim()}`:''}\n\n（从 Hub 总台发出）`;
+  try{ await gh('POST',`/repos/${REPO}/issues/1/comments`,{body}); toast('叫过了，Ridge 一会儿就来'); }
+  catch(e){ toast(e.status===403?'钥匙还没开「Pull requests」的写权限，去 GitHub 钥匙设置里加上':'没叫成：'+e.message,7000); }
+}
+$('btnCallHome').onclick=()=>callRidge('');
+$('btnCallThread').onclick=()=>callRidge(S.cur);
 $('btnBack').onclick=()=>closeThread();
 if(!token){ $('noToken').classList.remove('hidden'); $('status').textContent=''; return; }
 $('main').classList.remove('hidden');
