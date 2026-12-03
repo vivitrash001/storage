@@ -74,6 +74,7 @@ h2{font-size:17px;margin:20px 0 8px;display:flex;align-items:center;gap:8px}
 .m.right .reply{flex-direction:row-reverse}
 .reply .av{width:28px;height:28px;font-size:12px}
 .reply .b{background:var(--me);padding:8px 12px;font-size:15px}
+.m.me .b{background:var(--me)}
 .me-line{display:flex;justify-content:center;margin:10px 0}
 .me-line .b{background:var(--me);max-width:85%}
 .composer{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;margin-bottom:12px}
@@ -203,11 +204,19 @@ function parseDraft(text){
 }
 const COLORS=['#e89a9a','#7a1020','#4c7fd9','#3c8a5a','#b07ad6','#d08a2c'];
 function colorOf(name){ if(name===ME) return 'var(--accent)'; let h=0; for(const c of name) h=(h*31+c.charCodeAt(0))>>>0; return COLORS[h%COLORS.length]; }
-function avatar(name,small){ const d=document.createElement('div'); d.className='av'; d.style.background=colorOf(name);
-  d.textContent=[...name.replace(/[（(].*$/,'')][0]||'?'; d.title=name; return d; }
+function avatar(name,small){ const d=document.createElement('div'); d.className='av'; d.title=name;
+  const key=Object.keys(S.avatarUrls||{}).find(k=>k===name || name.startsWith(k));
+  if(key){ d.style.background=`center/cover no-repeat url("${S.avatarUrls[key]}")`; }
+  else { d.style.background=colorOf(name); d.textContent=[...name.replace(/[（(].*$/,'')][0]||'?'; }
+  return d; }
+async function rawBlob(path){ const r=await fetch(`${API}/repos/${REPO}/contents/${encPath(path)}?ref=${BRANCH}`,{cache:'no-store',headers:{'Authorization':'Bearer '+token,'Accept':'application/vnd.github.raw','X-GitHub-Api-Version':'2022-11-28'}}); if(!r.ok) throw new Error(r.status); return r.blob(); }
+async function loadAvatars(){ let map={}; try{ map=JSON.parse(await raw('avatars.json')); }catch{ return; }
+  S.avatarUrls=S.avatarUrls||{};
+  for(const [name,path] of Object.entries(map)){ if(name.startsWith('_')||S.avatarUrls[name]) continue;
+    try{ S.avatarUrls[name]=URL.createObjectURL(await rawBlob(path)); }catch{} } }
 
 // ---------- 数据 ----------
-const S={ threads:[], drafts:[], prs:[], props:[], bells:{}, cur:null, replyTo:null };
+const S={ threads:[], drafts:[], prs:[], props:[], bells:{}, avatarUrls:{}, cur:null, replyTo:null };
 async function loadAll(){
   const paths=[];
   if((await list('')).some(f=>f.name==='main.md')) paths.push('main.md');
@@ -222,6 +231,7 @@ async function loadAll(){
     for(const r of refs){ const br=r.ref.replace('refs/heads/','');
       try{ const c=await gh('GET',`/repos/${REPO}/compare/${BRANCH}...${encPath(br)}`); if(c.ahead_by>0){ const all=c.commits.map(x=>x.commit.message).join('\n'); const m=all.match(/（对话：([^）]+)）/); props.push({branch:br,cmp:c,thread:m?m[1]:'main.md'}); } }catch{} } }catch{}
   let bells={}; try{ bells=JSON.parse(await raw('doorbells.json')); }catch{}
+  await loadAvatars();
   S.threads=threads; S.drafts=drafts; S.prs=prs; S.props=props; S.bells=bells;
 }
 function threadTitle(p){
@@ -360,8 +370,11 @@ function renderThread(scroll){
   }
   for(const x of [...main].reverse()){
     dayMark(x.date);
-    if(x.who===ME){ const w=document.createElement('div'); w.className='me-line'; w.innerHTML=`<div class="col"><div class="who">${ME} · ${esc(x.date.slice(11)||'')}</div><div class="b md"></div></div>`;
-      w.querySelector('.b').innerHTML=md(x.body); chat.appendChild(w); continue; }
+    if(x.who===ME){ const m=document.createElement('div'); m.className='m left me';
+      const col=document.createElement('div'); col.className='col';
+      col.innerHTML=`<div class="who">${ME} · ${esc(x.date.slice(11)||x.date)}</div><div class="b md"></div>`;
+      col.querySelector('.b').innerHTML=md(x.body);
+      m.appendChild(avatar(ME)); m.appendChild(col); chat.appendChild(m); continue; }
     const s=side(x.who);
     const m=document.createElement('div'); m.className='m '+s;
     const col=document.createElement('div'); col.className='col';
