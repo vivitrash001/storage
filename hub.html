@@ -88,6 +88,8 @@ textarea.edit{width:100%;min-height:120px;border:1px solid var(--line);backgroun
 .diff .a{background:rgba(46,160,67,.18)}.diff .d{background:rgba(214,60,60,.18)}.diff .h{color:var(--muted)}
 .fname{font-size:14px;margin-top:10px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 .fname .plus{color:#2e8a5a}.fname .minus{color:var(--danger)}
+.bells{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.bells .lbl{color:var(--muted);font-size:14px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;background:var(--ink);color:var(--bg);
   padding:10px 16px;border-radius:10px;max-width:90vw;font-size:14px;display:none;z-index:9}
 details>summary{cursor:pointer;font-weight:600;font-size:17px;margin:18px 0 8px}
@@ -99,11 +101,11 @@ details>summary{cursor:pointer;font-weight:600;font-size:17px;margin:18px 0 8px}
   <div id="home">
     <header>
       <h1>Hub 总台</h1>
-      <button class="btn primary" id="btnCallHome">叫 Ridge</button>
       <a class="btn" href="./">小仓管</a>
       <button class="btn" id="btnRefresh">刷新</button>
     </header>
     <div class="muted" id="status">读取中…</div>
+    <div class="bells" id="bellsHome"></div>
     <div id="noToken" class="card hidden">还没有钥匙。先去 <a href="./">小仓管</a> 的「设置」里粘贴 GitHub 钥匙，钥匙要能访问 <code>hub</code> 仓库。</div>
     <div id="main" class="hidden">
       <h2>待你批准 <span class="badge hidden" id="pendCount"></span></h2>
@@ -121,9 +123,9 @@ details>summary{cursor:pointer;font-weight:600;font-size:17px;margin:18px 0 8px}
     <header>
       <button class="btn" id="btnBack">← 返回</button>
       <h1 id="tTitle"></h1>
-      <button class="btn primary" id="btnCallThread">叫 Ridge</button>
     </header>
-    <div class="muted" id="tSub" style="margin-bottom:10px"></div>
+    <div class="muted" id="tSub"></div>
+    <div class="bells" id="bellsThread"></div>
     <div class="chat" id="chat"></div>
     <div class="composer">
       <div class="quote hidden" id="quote"><span id="quoteText"></span><button class="rlink" id="quoteX">✕ 不回复这条了</button></div>
@@ -205,7 +207,7 @@ function avatar(name,small){ const d=document.createElement('div'); d.className=
   d.textContent=[...name.replace(/[（(].*$/,'')][0]||'?'; d.title=name; return d; }
 
 // ---------- 数据 ----------
-const S={ threads:[], drafts:[], prs:[], props:[], cur:null, replyTo:null };
+const S={ threads:[], drafts:[], prs:[], props:[], bells:{}, cur:null, replyTo:null };
 async function loadAll(){
   const paths=[];
   if((await list('')).some(f=>f.name==='main.md')) paths.push('main.md');
@@ -219,7 +221,8 @@ async function loadAll(){
   let props=[]; try{ const refs=await gh('GET',`/repos/${REPO}/git/matching-refs/heads/proposal/`);
     for(const r of refs){ const br=r.ref.replace('refs/heads/','');
       try{ const c=await gh('GET',`/repos/${REPO}/compare/${BRANCH}...${encPath(br)}`); if(c.ahead_by>0) props.push({branch:br,cmp:c}); }catch{} } }catch{}
-  S.threads=threads; S.drafts=drafts; S.prs=prs; S.props=props;
+  let bells={}; try{ bells=JSON.parse(await raw('doorbells.json')); }catch{}
+  S.threads=threads; S.drafts=drafts; S.prs=prs; S.props=props; S.bells=bells;
 }
 function threadTitle(p){
   if(p==='main.md') return '主聊';
@@ -313,7 +316,7 @@ function openThread(path,keepHash){
   S.cur=path; S.replyTo=null; $('quote').classList.add('hidden');
   $('home').classList.add('hidden'); $('tview').classList.remove('hidden');
   if(!keepHash) history.pushState({t:path},'','#t='+encodeURIComponent(path));
-  renderThread(true);
+  renderBells(); renderThread(true);
 }
 function closeThread(fromPop){
   if(!fromPop && location.hash.startsWith('#t=')){ history.back(); return; }
@@ -406,6 +409,7 @@ async function refresh(){
   if(refresh.running) return; refresh.running=true;
   try{
     await loadAll();
+    renderBells();
     if(S.cur){ const typing=document.activeElement && /TEXTAREA/.test(document.activeElement.tagName); if(!typing) renderThread(false); }
     else renderHome();
     loadSide();
@@ -415,16 +419,25 @@ async function refresh(){
   finally{ refresh.running=false; }
 }
 $('btnRefresh').onclick=()=>refresh();
-// 叫 Ridge：在「Ridge 信箱」PR 上留一句话，Ridge 会被叫醒
-async function callRidge(where){
-  const note=prompt('想让 Ridge 看什么？（可以不填，直接点确定）','');
+// 门铃：Ridge 用信箱 PR #1；其他 AI 的地址在 hub 的 doorbells.json
+async function ring(name,where){
+  const note=prompt(`想让${name}看什么？（可以不填，直接点确定）`,'');
   if(note===null) return;
-  const body=`📣 懒懒叫 Ridge${where?`\n\n对话：\`${where}\``:''}${note.trim()?`\n\n${note.trim()}`:''}\n\n（从 Hub 总台发出）`;
-  try{ await gh('POST',`/repos/${REPO}/issues/1/comments`,{body}); toast('叫过了，Ridge 一会儿就来'); }
-  catch(e){ toast(e.status===403?'钥匙还没开「Pull requests」的写权限，去 GitHub 钥匙设置里加上':'没叫成：'+e.message,7000); }
+  const text=`懒懒叫${name}${where?`｜对话：${where}`:''}${note.trim()?`｜${note.trim()}`:''}`;
+  try{
+    if(name==='Ridge'){ await gh('POST',`/repos/${REPO}/issues/1/comments`,{body:`📣 ${text}\n\n（从 Hub 总台发出）`}); }
+    else{ const url=S.bells[name]; if(!/^https:\/\//.test(url||'')) throw new Error('没有找到'+name+'的门铃地址');
+      const r=await fetch(url,{method:'POST',body:text}); if(!r.ok) throw new Error(r.status+' '+r.statusText); }
+    toast(`叫过了，${name}一会儿就来`);
+  }catch(e){ toast(e.status===403?'钥匙还没开「Pull requests」的写权限':'没叫成：'+e.message,7000); }
 }
-$('btnCallHome').onclick=()=>callRidge('');
-$('btnCallThread').onclick=()=>callRidge(S.cur);
+function renderBells(){
+  const names=['Ridge',...Object.keys(S.bells).filter(k=>!k.startsWith('_')&&k!=='Ridge')];
+  for(const [id,where] of [['bellsHome',''],['bellsThread',S.cur]]){
+    const box=$(id); box.innerHTML='<span class="lbl">叫：</span>';
+    for(const n of names){ const b=document.createElement('button'); b.className='btn primary pill'; b.textContent=n; b.onclick=()=>ring(n,where); box.appendChild(b); }
+  }
+}
 $('btnBack').onclick=()=>closeThread();
 if(!token){ $('noToken').classList.remove('hidden'); $('status').textContent=''; return; }
 $('main').classList.remove('hidden');
