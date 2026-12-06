@@ -61,6 +61,30 @@ dialog input{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--li
   <div class="row"><button class="btn" id="cancel">取消</button><button class="btn primary" id="save">存起来</button></div>
 </dialog>
 <script id="data" type="text/plain">
+(╬ Ò﹏Ó)|凶 生气 怒 揍你
+(ꐦ°᷄д°᷅)|凶 生气 炸毛 怒
+(╯°□°)╯︵ ┻━┻|凶 掀桌 生气 暴躁
+(ง •̀_•́)ง|凶 来啊 打架 不服
+(ﾒ` ﾛ ´)︻デ═一|凶 突突 枪 别惹我
+(눈_눈)|凶 盯 瞪 记仇
+( ˘•ω•˘ )◞⁽˙³˙⁾|凶 打 揍你 哼
+(￣^￣)|拽 哼 傲娇 不理
+(￣ー￣)|拽 得意 呵 心机
+( ´_ゝ`)|拽 呵 就这 不屑
+(⌐■_■)|拽 墨镜 酷 帅
+( •_•)>⌐■-■|拽 戴墨镜 酷 登场
+(¬‿¬)|拽 坏笑 得意 嗯哼
+┐(￣ヘ￣)┌|拽 随便 无所谓 摊手
+( ˙-˙ )|拽 冷漠 面无表情 哦
+(｀へ´)|拽 哼 傲娇 不爽
+(¯▿¯)|嘻嘻 偷笑 憨 嘿
+(๑¯∀¯๑)|嘻嘻 坏笑 嘿嘿 偷乐
+(*^▽^*)|嘻嘻 开心 傻乐 哈哈
+(๑>؂•̀๑)|嘻嘻 调皮 吐舌 略略略
+(｡•ᴗ-)✧|嘻嘻 眨眼 wink 机灵
+ψ(｀∇´)ψ|嘻嘻 坏 小恶魔 嘿嘿
+( ̄∀ ̄)|嘻嘻 偷笑 憨笑 嘿
+(〃ﾉωﾉ)|嘻嘻 害羞 捂脸 偷笑
 (＾▽＾)|开心 高兴 笑 嘿嘿
 (◕‿◕)|开心 微笑 可爱 乖
 (๑˃ᴗ˂)ﻭ|开心 加油 耶 兴奋
@@ -260,7 +284,7 @@ async function saveMine(msg){
   const r=await fetch(`https://api.github.com/repos/${REPO}/contents/${FILE}`,{method:'PUT',headers:{Authorization:'Bearer '+token,'X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'},body:JSON.stringify(body)});
   const j=await r.json();if(!r.ok)throw new Error(j.message||r.status);fileSha=j.content.sha;
 }
-const TAGS=['常用','我的','开心','啧','无语','生气','委屈','哭','害羞','抱抱','亲亲','坏笑','无奈','震惊','困','晚安','好吃','加油','躺平','猫','狐狸'];
+const TAGS=['常用','我的','开心','凶','拽','嘻嘻','啧','无语','生气','委屈','哭','害羞','抱抱','亲亲','坏笑','无奈','震惊','困','晚安','好吃','加油','躺平','猫','狐狸'];
 let tag='';
 function renderTags(){$('tags').innerHTML='';for(const t of TAGS){const b=document.createElement('button');b.className='tag'+(t===tag?' on':'');b.textContent=t;b.onclick=()=>{tag=tag===t?'':t;$('q').value='';renderTags();render()};$('tags').appendChild(b)}}
 function all(){const seen=new Set(),out=[];for(const m of mine.map(x=>({...x,mine:true})).concat(base)){if(seen.has(m.k))continue;seen.add(m.k);out.push(m)}return out}
