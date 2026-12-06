@@ -96,6 +96,7 @@ body.editing #list input[type=checkbox]{display:block}
 <div class="wrap">
   <header>
     <h1>小仓管</h1>
+    <a class="btn" href="kaomoji.html" title="颜文字库" style="text-decoration:none;color:inherit;display:inline-flex;align-items:center">(¬_¬)</a>
     <a class="btn" href="hub.html" style="text-decoration:none;color:inherit;display:inline-flex;align-items:center">Hub</a>
     <button class="btn" id="btnSettings">设置</button>
   </header>
@@ -209,7 +210,7 @@ body.editing #list input[type=checkbox]{display:block}
 <script>
 (() => {
 const API = 'https://api.github.com';
-const SELF_REPO = 'vivitrash001/storage', SELF_FILES = ['index.html','hub.html','garden.html','.nojekyll','README.md','lib'];
+const SELF_REPO = 'vivitrash001/storage', SELF_FILES = ['index.html','hub.html','garden.html','kaomoji.html','.nojekyll','README.md','lib'];
 const $ = id => document.getElementById(id);
 const store = {
   get(k, d){ try{ const v = localStorage.getItem('xcg.'+k); return v === null ? d : v; }catch{ return d; } },
