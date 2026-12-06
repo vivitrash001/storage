@@ -40,10 +40,11 @@ dialog input{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--li
 .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .note{font-size:12px;color:var(--muted);margin-top:8px}
 </style>
+<script src="lib/jszip.min.js"></script>
 </head>
 <body>
 <div class="wrap">
-  <header><h1>颜文字库</h1><button class="btn" id="edit" style="min-height:34px;padding:4px 12px">整理</button><a class="back" href="./">小仓管</a></header>
+  <header><h1>颜文字库</h1><button class="btn" id="exp" style="min-height:34px;padding:4px 12px" title="导出给 Gboard 键盘">⌨︎</button><button class="btn" id="edit" style="min-height:34px;padding:4px 12px">整理</button><a class="back" href="./">小仓管</a></header>
   <div class="search">
     <input id="q" type="search" placeholder="搜：啧、无语、开心、晚安……" autocomplete="off">
     <div class="tags" id="tags"></div>
@@ -290,6 +291,14 @@ $('save').onclick=async()=>{const k=$('nk').value.trim(),t=$('nt').value.trim().
 async function delMine(m){if(!confirm(`删掉 ${m.k}？`))return;const old=mine.slice();mine=mine.filter(x=>x.k!==m.k);render();
   try{await saveMine('删颜文字 '+m.k);toast('删好了')}catch(e){mine=old;render();toast('没删成：'+e.message)}}
 $('edit').onclick=()=>{const on=document.body.classList.toggle('editing');$('edit').textContent=on?'完成':'整理';if(on)toast('点你自己加的那些可以删掉')};
+const PY={'啧':'ze','无语':'wuyu','委屈':'weiqu','嘟嘴':'duzui','不开心':'bukaixin','哼':'heng','小狗':'xiaogou','害羞':'haixiu','乖':'guai','可爱':'keai','撒娇':'sajiao','呜':'wu','脸红':'lianhong','嘿嘿':'heihei','闭眼':'biyan','激动':'jidong','啊啊':'aa','开心':'kaixin','满足':'manzu','微笑':'weixiao','抠鼻子':'koubizi','斜眼':'xieyan','挠头':'naotou','被夸':'beikua','尖叫':'jianjiao','憋':'bie','生气':'shengqi','哭':'ku','抱抱':'baobao','亲亲':'qinqin','晚安':'wanan','困':'kun','坏笑':'huaixiao','无奈':'wunai','震惊':'zhenjing','猫':'mao','狐狸':'huli','睡觉':'shuijiao','好吃':'haochi','加油':'jiayou','喜欢':'xihuan'};
+function gboardText(list){const seen=new Set(),lines=['# Gboard Dictionary version:1'];
+  for(const m of list)for(const t of m.t){if(t==='懒懒常用'||t==='我的')continue;for(const sc of [t,PY[t]]){if(!sc)continue;const key=sc+'\t'+m.k;if(seen.has(key))continue;seen.add(key);lines.push(sc+'\t'+m.k+'\t')}}
+  return lines.join('\n')+'\n'}
+$('exp').onclick=async()=>{const list=all().filter(m=>m.mine);if(!list.length)return toast('「我的」还是空的');
+  const z=new JSZip();z.file('dictionary.txt',gboardText(list));const blob=await z.generateAsync({type:'blob'});
+  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='颜文字-Gboard词典.zip';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+  toast(`导出了「我的」${list.length} 个`)};
 renderTags();render();loadMine();
 </script>
 </body>
