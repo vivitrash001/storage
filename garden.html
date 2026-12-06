@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#e9eef0">
+<title>小狐狸的花园</title>
+<style>
+:root{--ink:#5b4b48;--mute:#9a8a86;--sheet:rgba(255,252,249,.93);--chip:#f6ece6}
+html,body{margin:0;height:100%;overflow:hidden;background:linear-gradient(#eef1f2,#e6e2dc);font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Noto Sans SC",sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#stage{position:fixed;top:0;bottom:0;left:0;right:0;margin:0 auto;max-width:520px;overflow:hidden}
+svg#scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+svg#scene *{pointer-events:none}
+svg#scene #fox rect{pointer-events:all;cursor:pointer}
+canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#hud{position:absolute;left:16px;top:calc(env(safe-area-inset-top) + 12px);font-size:12px;letter-spacing:.06em;padding:6px 11px;border-radius:12px;background:rgba(255,255,255,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#gear{position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 9px);width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-size:15px;color:var(--ink)}
+#bubble{position:absolute;padding:8px 14px;background:#fffdfb;border-radius:16px;font-size:14px;box-shadow:0 4px 14px rgba(90,70,60,.13);transform:translate(-50%,-100%);opacity:0;transition:opacity .4s;pointer-events:none;white-space:nowrap}
+#bubble.on{opacity:1}
+#bubble:after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-top-color:#fffdfb;border-bottom:0}
+.sheet{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);background:var(--sheet);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:22px;padding:12px 14px 16px;box-shadow:0 8px 30px rgba(80,60,50,.16);transform:translateY(140%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.sheet:not(.on){pointer-events:none}
+.sheet.on{transform:none}
+.tabs{display:flex;margin-bottom:12px}
+.tab{flex:1;border:0;background:transparent;padding:8px 0;font-size:14px;color:var(--mute);border-bottom:2px solid #eee4de;font-family:inherit}
+.tab.on{color:var(--ink);border-bottom-color:#dcae9c}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.chip{border:0;border-radius:14px;padding:10px 4px;font-size:14px;color:var(--ink);font-family:inherit}
+.chip i{display:block;font-style:normal;font-size:20px;margin-bottom:3px}
+.pane{display:none}.pane.on{display:block}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.row b{width:100%;font-size:12px;font-weight:500;color:var(--mute)}
+.opt{border:0;border-radius:10px;padding:6px 11px;background:var(--chip);color:var(--ink);font-size:13px;font-family:inherit}
+.opt.on{background:#e6c3b5}
+.note{font-size:11px;color:var(--mute);line-height:1.6;margin:0}
+
+/* ---------- fox ---------- */
+.fur{fill:#f1b48e;stroke:rgba(170,105,80,.28);stroke-width:1.2}
+.cream{fill:#fff5ec}
+.inner{fill:#f6c4bc}
+.tip{fill:#c98d74}
+.pupil{fill:#3b2b2b}.hl{fill:#fff}
+.blush{fill:#f3a69c;opacity:.5}
+.nose{fill:#4a3434}
+.ln{fill:none;stroke:#4a3434;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#fox .eyes,#fox .brows,#fox .mouth,#fox .tears,#fox .anger,#fox .heart,#fox .zzz,#fox .fly{display:none}
+#fox.m-idle .eyes.open,#fox.m-idle .mouth.normal,
+#fox.m-angry .eyes.open,#fox.m-angry .brows.angry,#fox.m-angry .mouth.grr,#fox.m-angry .anger,
+#fox.m-sad .eyes.wet,#fox.m-sad .brows.sad,#fox.m-sad .mouth.sad,#fox.m-sad .tears,
+#fox.m-full .eyes.happy,#fox.m-full .mouth.normal,#fox.m-full .heart,
+#fox.m-eat .eyes.happy,#fox.m-eat .mouth.o,
+#fox.m-daze .eyes.dot,#fox.m-daze .mouth.o,#fox.m-daze .fly,
+#fox.m-happy .eyes.happy,#fox.m-happy .mouth.smile,
+#fox.m-sleep .eyes.shut,#fox.m-sleep .mouth.normal,#fox.m-sleep .zzz,
+#fox.m-lie .eyes.shut,#fox.m-lie .mouth.normal,#fox.m-lie .zzz,
+#fox.m-stretch .eyes.happy,#fox.m-stretch .mouth.yawn{display:inline}
+.pose{display:none}
+#fox.m-sleep .pose.sleep,#fox.m-lie .pose.lie,#fox.m-stretch .pose.stretch{display:inline}
+#fox:not(.m-sleep):not(.m-lie):not(.m-stretch) .pose.sit{display:inline}
+
+.fb{transform-box:fill-box}
+#fox .breath{transform-box:fill-box;transform-origin:50% 100%;animation:breath 3.2s ease-in-out infinite}
+#fox .breath.slow{animation-duration:4.6s}
+@keyframes breath{50%{transform:scale(1.012,1.03)}}
+#fox .eyes.open .e,#fox .eyes.wet .e{transform-box:fill-box;transform-origin:center;animation:blink 5.5s infinite}
+#fox .eyes .e:nth-child(2){animation-delay:.02s}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+#fox .tail{transform-box:fill-box;transform-origin:0% 85%;animation:sway 4s ease-in-out infinite}
+@keyframes sway{50%{transform:rotate(7deg)}}
+#fox .ear{transform-box:fill-box;transform-origin:50% 100%;transition:transform .5s}
+#fox.m-idle .ear.R{animation:twitch 7s infinite}
+@keyframes twitch{0%,88%,100%{transform:none}90%{transform:rotate(14deg)}92%{transform:none}94%{transform:rotate(9deg)}96%{transform:none}}
+#fox .headw{transform-box:fill-box;transform-origin:50% 90%}
+#fox .hop{transform-box:fill-box;transform-origin:50% 100%}
+/* angry */
+#fox.m-angry .ear.L{transform:rotate(-30deg)}#fox.m-angry .ear.R{transform:rotate(30deg)}
+#fox.m-angry .eyes.open .e{animation:none;transform:scaleY(.72)}
+#fox.m-angry .pose.sit .tail{animation:puff .32s ease-in-out infinite alternate}
+@keyframes puff{from{transform:scale(1.14) rotate(-5deg)}to{transform:scale(1.18) rotate(5deg)}}
+#fox.m-angry .hop{animation:stomp .7s ease-in-out infinite}
+@keyframes stomp{0%,100%{transform:none}30%{transform:translateY(-5px)}45%{transform:none}}
+#fox.m-angry .blush{fill:#ee8f86;opacity:.75}
+#fox .anger{transform-box:fill-box;transform-origin:center;animation:throb .6s ease-in-out infinite alternate}
+@keyframes throb{to{transform:scale(1.25)}}
+/* sad */
+#fox.m-sad .ear.L{transform:rotate(-58deg) translate(-3px,5px)}#fox.m-sad .ear.R{transform:rotate(58deg) translate(3px,5px)}
+#fox.m-sad .headw{animation:wob 2.6s ease-in-out infinite}
+@keyframes wob{50%{transform:rotate(-6deg) translateY(2px)}}
+#fox.m-sad .pose.sit .tail{animation:none;transform:rotate(16deg)}
+#fox .tears path{transform-box:fill-box;animation:drip 1.8s ease-in infinite}
+#fox .tears path:nth-child(2){animation-delay:.9s}
+@keyframes drip{0%{transform:translateY(-2px);opacity:0}25%{opacity:1}100%{transform:translateY(9px);opacity:0}}
+/* full / eat */
+#fox .belly{transform-box:fill-box;transform-origin:50% 70%;transition:transform .8s}
+#fox.m-full .belly{transform:scale(1.13,1.08)}
+#fox.m-full .hop{animation:pat 1.8s ease-in-out infinite}
+@keyframes pat{50%{transform:scale(1.02,.98)}}
+#fox .heart{transform-box:fill-box;animation:float 2.4s ease-out infinite}
+@keyframes float{0%{transform:translateY(6px);opacity:0}30%{opacity:1}100%{transform:translateY(-14px);opacity:0}}
+#fox.m-eat .headw{animation:nom .45s ease-in-out infinite}
+@keyframes nom{50%{transform:translate(4px,7px) rotate(7deg)}}
+/* daze */
+#fox.m-daze .headw{animation:tilt 7s ease-in-out infinite}
+@keyframes tilt{0%,100%{transform:rotate(0)}50%{transform:rotate(10deg)}}
+#fox.m-daze .pose.sit .tail{animation-duration:9s}
+#fox .fly{transform-box:fill-box;animation:fly 9s ease-in-out infinite}
+@keyframes fly{0%{transform:translate(0,0)}25%{transform:translate(30px,-18px)}50%{transform:translate(70px,-4px)}75%{transform:translate(38px,10px)}100%{transform:translate(0,0)}}
+#fox .wing{transform-box:fill-box;transform-origin:100% 50%;animation:flap .25s ease-in-out infinite alternate}
+#fox .wing.r{transform-origin:0% 50%}
+@keyframes flap{to{transform:scaleX(.3)}}
+/* happy */
+#fox.m-happy .hop{animation:bounce .55s ease-in-out infinite}
+@keyframes bounce{50%{transform:translateY(-6px)}}
+#fox.m-happy .pose.sit .tail{animation:sway .45s ease-in-out infinite}
+/* sleep / lie */
+#fox .zzz text{transform-box:fill-box;animation:zz 3.6s ease-out infinite;opacity:0}
+#fox .zzz text:nth-child(2){animation-delay:1.2s}#fox .zzz text:nth-child(3){animation-delay:2.4s}
+@keyframes zz{0%{transform:translate(0,0);opacity:0}20%{opacity:.85}100%{transform:translate(14px,-26px);opacity:0}}
+#fox.m-sleep .ear,#fox.m-lie .ear{transform:rotate(-14deg)}
+#fox.m-sleep .ear.R,#fox.m-lie .ear.R{transform:rotate(14deg)}
+#fox .lazy{animation-duration:7s}
+/* stretch */
+#fox .st{transform-box:fill-box;transform-origin:100% 100%;animation:stretch 5s ease-in-out infinite}
+@keyframes stretch{0%{transform:scaleX(.92) scaleY(1.03)}45%,70%{transform:scaleX(1.07) scaleY(.97)}100%{transform:scaleX(.92) scaleY(1.03)}}
+
+/* scene bits */
+.star{transform-box:fill-box;transform-origin:center;animation:tw 3s ease-in-out infinite}
+@keyframes tw{50%{opacity:.25;transform:scale(.7)}}
+.drift{animation:drift linear infinite}
+@keyframes drift{from{transform:translateX(-140px)}to{transform:translateX(560px)}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg id="scene" viewBox="0 0 400 800" preserveAspectRatio="xMidYMax slice" aria-label="小狐狸的花园"></svg>
+  <canvas id="fx"></canvas>
+  <div id="hud">…</div>
+  <button id="gear" aria-label="设置">⚙︎</button>
+  <div id="bubble"></div>
+
+  <div class="sheet" id="menu">
+    <div class="tabs"><button class="tab on" data-p="feed">喂食</button><button class="tab" data-p="mood">心情</button></div>
+    <div class="pane on" id="p-feed"><div class="grid">
+      <button class="chip" style="background:#f8e3dc" data-food="🐟"><i>🐟</i>小鱼干</button>
+      <button class="chip" style="background:#f6e0e6" data-food="🍓"><i>🍓</i>莓果</button>
+      <button class="chip" style="background:#efe9dc" data-food="🍙"><i>🍙</i>饭团</button>
+      <button class="chip" style="background:#f3e5d3" data-food="🍠"><i>🍠</i>烤红薯</button>
+      <button class="chip" style="background:#e7ecf3" data-food="🥛"><i>🥛</i>牛奶</button>
+      <button class="chip" style="background:#f1e6dc" data-food="🍪"><i>🍪</i>小饼干</button>
+    </div></div>
+    <div class="pane" id="p-mood"><div class="grid">
+      <button class="chip" style="background:#f6dcd6" data-mood="angry"><i>💢</i>生气</button>
+      <button class="chip" style="background:#dfe6f3" data-mood="sad"><i>🥺</i>委屈</button>
+      <button class="chip" style="background:#e8e4f1" data-mood="daze"><i>☁️</i>发呆</button>
+      <button class="chip" style="background:#f3ecd9" data-mood="stretch"><i>🌙</i>伸懒腰</button>
+      <button class="chip" style="background:#e2ebe6" data-mood="lie"><i>💤</i>趴着睡</button>
+      <button class="chip" style="background:#f7e2e8" data-mood="happy"><i>🌸</i>开心</button>
+    </div></div>
+    <div class="pane" id="p-night"><div class="grid" style="grid-template-columns:1fr 1fr">
+      <button class="chip" style="background:#e5e3f0" data-night="pat"><i>🤍</i>摸摸头</button>
+      <button class="chip" style="background:#f3ecd9" data-night="wake"><i>☀️</i>叫醒一会儿</button>
+    </div></div>
+  </div>
+
+  <div class="sheet" id="settings">
+    <div class="row" data-k="weather"><b>天气</b>
+      <button class="opt" data-v="auto">跟着库比蒂诺</button><button class="opt" data-v="clear">晴</button><button class="opt" data-v="cloudy">阴</button><button class="opt" data-v="rain">雨</button><button class="opt" data-v="snow">雪</button><button class="opt" data-v="fog">雾</button></div>
+    <div class="row" data-k="time"><b>时间</b>
+      <button class="opt" data-v="auto">现在</button><button class="opt" data-v="dawn">清晨</button><button class="opt" data-v="day">白天</button><button class="opt" data-v="dusk">黄昏</button><button class="opt" data-v="night">夜里</button></div>
+    <div class="row" data-k="season"><b>季节</b>
+      <button class="opt" data-v="auto">跟着日历</button><button class="opt" data-v="spring">春</button><button class="opt" data-v="summer">夏</button><button class="opt" data-v="autumn">秋</button><button class="opt" data-v="winter">冬</button></div>
+    <p class="note">这里只是预览，关掉页面就回到「现在」。库比蒂诺冬天几乎不下雪，所以冬天花园里有些日子会自己下一场小雪。</p>
+  </div>
+</div>
+
+<script>
+const NS='http://www.w3.org/2000/svg';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const svg=$('#scene');
+function el(tag,a,p){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function g(a,p){return el('g',a||{},p)}
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function hex(c){c=c.replace('#','');return[0,2,4].map(i=>parseInt(c.substr(i,2),16))}
+function mix(a,b,t){const A=hex(a),B=hex(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')}
+const store={get(k,d){try{const v=localStorage.getItem('garden.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('garden.'+k,JSON.stringify(v))}catch(e){}}};
+
+const q=new URLSearchParams(location.search);
+const S={ov:{weather:q.get('w')||'auto',time:q.get('t')||'auto',season:q.get('s')||'auto'},
+  real:null,mood:'idle',moodUntil:0,awakeUntil:0,nextAuto:0,snow:0,season:null,forceMood:q.get('m')};
+
+/* ---------- time / season / weather ---------- */
+function hourNow(){if(S.ov.time!=='auto')return{dawn:6.4,day:12,dusk:18.4,night:23.6}[S.ov.time];const d=new Date();return d.getHours()+d.getMinutes()/60}
+function seasonNow(){if(S.ov.season!=='auto')return S.ov.season;const m=new Date().getMonth()+1;return m>=3&&m<=5?'spring':m>=6&&m<=8?'summer':m>=9&&m<=11?'autumn':'winter'}
+function weatherNow(){
+  if(S.ov.weather!=='auto')return S.ov.weather;
+  let w='clear';const season=seasonNow();
+  if(S.real){const c=S.real.code;
+    if(c===2||c===3)w='cloudy';else if(c===45||c===48)w='fog';
+    else if((c>=51&&c<=67)||(c>=80&&c<=82)||c>=95)w='rain';
+    else if((c>=71&&c<=77)||c===85||c===86)w='snow';
+    if(w==='rain'&&season==='winter'&&S.real.temp<=6)w='snow';}
+  if(season==='winter'&&w!=='rain'&&w!=='snow'){const d=new Date();if(rng(d.getFullYear()*1000+d.getMonth()*40+d.getDate())()<.35)w='snow'}
+  return w}
+async function fetchWeather(){
+  try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=37.323&longitude=-122.032&current=temperature_2m,weather_code&timezone=America%2FLos_Angeles');
+    const j=await r.json();S.real={code:j.current.weather_code,temp:j.current.temperature_2m};}catch(e){}
+}
+const SEASON_CN={spring:'春',summer:'夏',autumn:'秋',winter:'冬'},WEATHER_CN={clear:'晴',cloudy:'阴',rain:'小雨',snow:'下雪',fog:'起雾'};
+function timeCN(h){return h<5?'夜里':h<8?'清晨':h<11?'上午':h<13?'中午':h<17?'下午':h<19.5?'黄昏':'夜里'}
+function isNight(h){return h>=23||h<7}
+
+/* ---------- build scene ---------- */
+const defs=el('defs',{},svg);
+defs.innerHTML=`
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop id="sk1" offset="0"/><stop id="sk2" offset="1"/></linearGradient>
+<linearGradient id="grd" x1="0" y1="0" x2="0" y2="1"><stop id="gd1" offset="0"/><stop id="gd2" offset="1"/></linearGradient>
+<radialGradient id="sunG"><stop offset="0" stop-color="#fff8e6"/><stop offset=".35" stop-color="#fff1cf" stop-opacity=".9"/><stop offset="1" stop-color="#fff1cf" stop-opacity="0"/></radialGradient>
+<radialGradient id="moonG"><stop offset="0" stop-color="#f7f4ea" stop-opacity=".7"/><stop offset="1" stop-color="#f7f4ea" stop-opacity="0"/></radialGradient>
+<radialGradient id="lampG"><stop offset="0" stop-color="#ffd9a0" stop-opacity=".75"/><stop offset="1" stop-color="#ffd9a0" stop-opacity="0"/></radialGradient>
+<linearGradient id="fogG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity=".35"/></linearGradient>`;
+
+el('rect',{x:-200,y:-400,width:800,height:1300,fill:'url(#sky)'},svg);
+const stars=g({},svg);{const r=rng(7);for(let i=0;i<46;i++){el('circle',{cx:r()*400,cy:r()*420-120,r:.6+r()*1.1,fill:'#fffbe8',class:'star',style:`animation-delay:${-r()*3}s`},stars)}}
+const sunGlow=el('circle',{r:46,fill:'url(#sunG)'},svg),sun=el('circle',{r:15,fill:'#fff6df'},svg);
+const moonGlow=el('circle',{r:40,fill:'url(#moonG)'},svg),moon=g({},svg);
+defs.insertAdjacentHTML('beforeend','<mask id="moonM"><circle r="14" fill="#fff"/><circle cx="6" cy="-4" r="12" fill="#000"/></mask>');el('circle',{cx:0,cy:0,r:13,fill:'#f6f1e2',mask:'url(#moonM)'},moon);
+const clouds=g({},svg),cloudEls=[];
+{const r=rng(3);for(let i=0;i<6;i++){const wrap=g({transform:`translate(0,${20+r()*300})`},clouds);const c=g({class:'drift',style:`animation-duration:${140+r()*120}s;animation-delay:${-r()*240}s`},wrap);
+ const s=.7+r()*.8;[[0,0,22],[20,-8,18],[38,0,20],[16,6,18],[-16,4,14]].forEach(([x,y,rr])=>el('circle',{cx:x*s,cy:y*s,r:rr*s},c));cloudEls.push(c)}}
+const hills=el('path',{d:'M-60,455 C40,415 140,432 220,418 C300,404 350,428 460,412 L460,540 L-60,540Z'},svg);
+const hills2=el('path',{d:'M-60,480 C60,455 160,470 250,458 C330,448 380,466 460,456 L460,540 L-60,540Z'},svg);
+
+/* tree */
+const tree=g({transform:'translate(-34,0)'},svg);
+el('path',{d:'M331,540 C334,486 329,446 336,404 L345,404 C341,446 348,486 348,540Z',fill:'#bba796'},tree);
+const branches=g({stroke:'#bba796','stroke-linecap':'round',fill:'none'},tree);
+[['M339,440 C320,420 300,412 288,396',4],['M340,425 C356,400 372,392 384,378',4],['M339,408 C334,384 340,362 336,344',3.5],['M300,414 C296,400 300,390 296,380',2],['M368,394 C374,380 372,370 380,360',2]].forEach(([d,w])=>el('path',{d,'stroke-width':w},branches));
+const canopy=g({},tree);
+const canopyCircles=[[300,392,26],[328,370,32],[360,372,30],[384,394,24],[340,344,28],[312,350,22],[368,346,22],[344,400,26],[290,372,18]].map(([cx,cy,r])=>el('circle',{cx,cy,r},canopy));
+const treeSnow=g({fill:'#fff',opacity:0},tree);
+[[288,394,9,3],[384,377,9,3],[336,343,7,2.5],[320,418,8,2.5],[358,404,8,2.5]].forEach(([cx,cy,rx,ry])=>el('ellipse',{cx,cy,rx,ry},treeSnow));
+
+/* fence */
+const fence=g({},svg);
+el('rect',{x:-20,y:500,width:440,height:6,rx:2,fill:'#f4eee6',stroke:'#e2d7cb'},fence);
+el('rect',{x:-20,y:524,width:440,height:6,rx:2,fill:'#f4eee6',stroke:'#e2d7cb'},fence);
+for(let x=-8;x<410;x+=26)el('path',{d:`M${x},542 L${x},488 L${x+7},479 L${x+14},488 L${x+14},542Z`,fill:'#f8f3ec',stroke:'#e4d9cd'},fence);
+
+/* ground */
+el('path',{d:'M-60,532 C120,522 280,524 460,534 L460,820 L-60,820Z',fill:'url(#grd)'},svg);
+const stones=g({fill:'#ece4da',stroke:'#e0d4c7'},svg);
+[[244,560,10,3.5],[248,580,12,4],[252,606,15,5],[256,640,18,6],[250,684,21,7],[240,734,25,8.5],[228,790,30,10]].forEach(([cx,cy,rx,ry])=>el('ellipse',{cx,cy,rx,ry},stones));
+
+/* camellia bush (left) */
+const cam=g({},svg),camFlowers=g({},svg);
+{const r=rng(11);for(let i=0;i<95;i++){const x=22+r()*140,top=612-92*Math.sin(Math.PI*(x-22)/140);const y=top+r()*(618-top);
+ el('ellipse',{cx:x,cy:y,rx:8+r()*3,ry:4.5+r()*1.5,transform:`rotate(${r()*180} ${x} ${y})`,fill:['#7f9c86','#93b09a','#6f8e78','#88a68f'][i%4]},cam)}}
+/* right bush */
+const rb=g({},svg),rbFlowers=g({},svg);
+{const r=rng(21);for(let i=0;i<55;i++){const x=300+r()*95,top=668-50*Math.sin(Math.PI*(x-300)/95);const y=top+r()*(672-top);
+ el('ellipse',{cx:x,cy:y,rx:7+r()*3,ry:4+r()*1.5,transform:`rotate(${r()*180} ${x} ${y})`,fill:['#9bb7a0','#88a68f','#a9c2ad'][i%3]},rb)}}
+
+/* lantern */
+const lantern=g({transform:'translate(64,712)'},svg);
+el('rect',{x:-2,y:-62,width:4,height:62,fill:'#cbbcae'},lantern);
+el('path',{d:'M-13,-80 L0,-90 L13,-80Z',fill:'#cbbcae'},lantern);
+const lampBox=el('rect',{x:-9,y:-80,width:18,height:19,rx:3,fill:'#f8f1e6',stroke:'#cbbcae'},lantern);
+
+/* bowl */
+const bowl=g({transform:'translate(272,700)'},svg);
+el('ellipse',{cx:0,cy:0,rx:17,ry:4.5,fill:'#e7dad1'},bowl);
+const foodT=el('text',{x:0,y:-1,'font-size':15,'text-anchor':'middle',opacity:0},bowl);
+el('path',{d:'M-18,0 Q-16,13 0,14 Q16,13 18,0 Q0,6 -18,0Z',fill:'#f8f0ea',stroke:'#e2d3c9'},bowl);
+
+/* fox */
+function head(){return`
+<g class="ear L"><path class="fur" d="M-31,-10 L-25,-50 L-5,-24Z"/><path class="inner" d="M-26,-16 L-23.5,-41 L-12,-23Z"/><path class="tip" d="M-27.4,-41 L-25,-50 L-21.3,-44.5Z"/></g>
+<g class="ear R"><path class="fur" d="M31,-10 L25,-50 L5,-24Z"/><path class="inner" d="M26,-16 L23.5,-41 L12,-23Z"/><path class="tip" d="M27.4,-41 L25,-50 L21.3,-44.5Z"/></g>
+<path class="fur" d="M-40,4 C-42,-22 -20,-34 0,-34 C20,-34 42,-22 40,4 C34,20 14,28 0,28 C-14,28 -34,20 -40,4Z"/>
+<path class="fur" d="M-39,0 L-48,11 L-36,10Z"/><path class="fur" d="M39,0 L48,11 L36,10Z"/>
+<path class="cream" d="M-37,7 C-25,1 -12,4 0,13 C12,4 25,1 37,7 C30,21 13,28 0,28 C-13,28 -30,21 -37,7Z"/>
+<ellipse class="blush" cx="-24" cy="9" rx="5.5" ry="3.2"/><ellipse class="blush" cx="24" cy="9" rx="5.5" ry="3.2"/>
+<g class="eyes open"><g class="e"><ellipse class="pupil" cx="-14" cy="-4" rx="4.3" ry="5.4"/><circle class="hl" cx="-12.6" cy="-6" r="1.5"/></g><g class="e"><ellipse class="pupil" cx="14" cy="-4" rx="4.3" ry="5.4"/><circle class="hl" cx="15.4" cy="-6" r="1.5"/></g></g>
+<g class="eyes wet"><g class="e"><ellipse class="pupil" cx="-14" cy="-3" rx="5.2" ry="6.2"/><circle class="hl" cx="-12.2" cy="-5.6" r="1.9"/><circle class="hl" cx="-15.8" cy="-.5" r="1"/></g><g class="e"><ellipse class="pupil" cx="14" cy="-3" rx="5.2" ry="6.2"/><circle class="hl" cx="15.8" cy="-5.6" r="1.9"/><circle class="hl" cx="12.2" cy="-.5" r="1"/></g></g>
+<g class="eyes happy ln"><path d="M-19,-3 Q-14,-9.5 -9,-3"/><path d="M9,-3 Q14,-9.5 19,-3"/></g>
+<g class="eyes shut ln"><path d="M-19,-5 Q-14,0 -9,-5"/><path d="M9,-5 Q14,0 19,-5"/></g>
+<g class="eyes dot"><circle class="pupil" cx="-13" cy="-7" r="2.7"/><circle class="pupil" cx="15" cy="-7" r="2.7"/></g>
+<g class="brows angry ln"><path d="M-21,-16 L-9,-11"/><path d="M21,-16 L9,-11"/></g>
+<g class="brows sad ln"><path d="M-20,-11 L-9,-15"/><path d="M20,-11 L9,-15"/></g>
+<ellipse class="nose" cx="0" cy="10" rx="3.3" ry="2.4"/>
+<path class="mouth normal ln" style="stroke-width:1.4" d="M-5,14 Q-2.5,17.5 0,14 Q2.5,17.5 5,14"/>
+<path class="mouth sad ln" style="stroke-width:1.4" d="M-4,18 Q0,14.5 4,18"/>
+<path class="mouth grr ln" style="stroke-width:1.4" d="M-5,17 L-2.5,15 L0,17 L2.5,15 L5,17"/>
+<ellipse class="mouth yawn" cx="0" cy="17" rx="3.6" ry="4.6" fill="#8a4f4a"/>
+<path class="mouth smile" d="M-5,14 Q0,21 5,14Z" fill="#c9726b"/>
+<circle class="mouth o" cx="0" cy="16.5" r="1.7" fill="#8a4f4a"/>
+<g class="tears" fill="#b5d5ee"><path d="M-17,2 C-19.5,6 -19.5,9 -16.8,9.6 C-14.5,9 -14.5,6 -17,2Z"/><path d="M17,2 C14.5,6 14.5,9 17.2,9.6 C19.5,9 19.5,6 17,2Z"/></g>`}
+const FOX=`
+<g class="pose sit"><g class="hop">
+  <g transform="translate(18,-16)"><g class="tail"><path class="fur" d="M0,8 C52,11 77,-24 62,-64 C54,-84 37,-79 40,-62 C44,-39 27,-19 0,-14Z"/><path class="cream" d="M53,-55 C60,-79 43,-84 40,-66 C41,-60 46,-56 53,-55Z"/></g></g>
+  <ellipse class="fur" cx="-24" cy="-14" rx="13" ry="15"/><ellipse class="fur" cx="24" cy="-14" rx="13" ry="15"/>
+  <g class="breath"><path class="fur" d="M-30,-5 C-38,-40 -26,-80 0,-82 C26,-80 38,-40 30,-5 C20,2 -20,2 -30,-5Z"/>
+    <path class="cream belly" d="M-16,-9 C-23,-40 -12,-68 0,-70 C12,-68 23,-40 16,-9 C8,-3 -8,-3 -16,-9Z"/></g>
+  <ellipse class="cream" cx="-11" cy="-3" rx="9" ry="6"/><ellipse class="cream" cx="11" cy="-3" rx="9" ry="6"/>
+  <g transform="translate(0,-92)"><g class="headw">${head()}<text class="anger" x="22" y="-24" font-size="15">💢</text></g></g>
+  <path class="heart" fill="#f2a4a8" d="M40,-128 C40,-133 46,-134 47,-129 C48,-134 54,-133 54,-128 C54,-123 47,-119 47,-119 C47,-119 40,-123 40,-128Z"/>
+  <g class="fly" transform="translate(-70,-150)"><g><path class="wing" d="M0,0 C-8,-9 -14,-2 -8,3Z" fill="#f4dbe6"/><path class="wing r" d="M0,0 C8,-9 14,-2 8,3Z" fill="#f4dbe6"/><ellipse rx="1.2" ry="4" fill="#9a7f86"/></g></g>
+</g></g>
+<g class="pose sleep"><g class="breath slow">
+  <ellipse class="fur" cx="5" cy="-24" rx="54" ry="26"/><ellipse class="fur" cx="34" cy="-24" rx="22" ry="20"/>
+  <g transform="translate(-24,-40) rotate(-8) scale(.82)"><g class="headw">${head()}</g></g>
+  <path class="fur" d="M52,-18 C66,6 20,12 -28,6 C-52,3 -60,-10 -48,-14 C-22,-5 22,-4 44,-28Z"/>
+  <path class="cream" d="M-28,6 C-52,3 -60,-10 -48,-14 C-42,-12 -36,-10 -31,-9 C-35,-4 -34,2 -28,6Z"/>
+  <g class="zzz" fill="#8f86a8" font-size="13" font-weight="600"><text x="-6" y="-82">z</text><text x="-6" y="-82">z</text><text x="-6" y="-82">Z</text></g>
+</g></g>
+<g class="pose lie"><g class="breath slow">
+  <g transform="translate(50,-16)"><g class="tail lazy"><path class="fur" d="M0,2 C30,6 56,-2 64,-18 C66,-27 55,-29 51,-21 C43,-9 22,-9 0,-12Z"/><path class="cream" d="M51,-21 C55,-29 66,-27 64,-18 C62,-14 58,-12 55,-12 C54,-15 53,-18 51,-21Z"/></g></g>
+  <ellipse class="fur" cx="12" cy="-20" rx="48" ry="21"/><ellipse class="fur" cx="40" cy="-22" rx="18" ry="17"/>
+  <g transform="translate(-30,-38) scale(.9)"><g class="headw">${head()}</g></g>
+  <ellipse class="cream" cx="-44" cy="-5" rx="12" ry="6"/><ellipse class="cream" cx="-17" cy="-5" rx="12" ry="6"/>
+  <g class="zzz" fill="#8f86a8" font-size="12" font-weight="600"><text x="-4" y="-78">z</text><text x="-4" y="-78">z</text><text x="-4" y="-78">Z</text></g>
+</g></g>
+<g class="pose stretch"><g class="st">
+  <g transform="translate(36,-58)"><g class="tail"><path class="fur" d="M0,0 C20,-10 30,-40 18,-62 C12,-72 2,-68 5,-58 C10,-40 4,-20 -4,-8Z"/><path class="cream" d="M18,-62 C12,-72 2,-68 5,-58 C7,-54 9,-50 10,-48 C14,-52 18,-57 18,-62Z"/></g></g>
+  <rect class="fur" x="16" y="-42" width="14" height="42" rx="7"/><rect class="fur" x="31" y="-42" width="14" height="42" rx="7"/>
+  <path class="fur" d="M-40,-12 C-30,-30 8,-64 36,-60 C50,-57 50,-36 36,-30 C10,-20 -20,-4 -40,-4Z"/>
+  <ellipse class="fur" cx="-56" cy="-5" rx="20" ry="6"/><ellipse class="cream" cx="-71" cy="-5" rx="6.5" ry="5"/>
+  <g transform="translate(-42,-30) scale(.85)"><g class="headw">${head()}</g></g>
+</g></g>
+<rect x="-80" y="-175" width="160" height="182" fill="transparent" style="pointer-events:all"/>`;
+const foxWrap=g({transform:'translate(178,688) scale(1.12)'},svg);
+const fox=g({id:'fox',class:'m-idle'},foxWrap);fox.innerHTML=FOX;
+el('ellipse',{cx:178,cy:690,rx:58,ry:7,fill:'#7d6f66',opacity:.12},svg);
+svg.insertBefore(svg.lastChild,foxWrap);
+
+/* foreground bed */
+const bed=g({},svg),bedFlowers=g({},svg);
+{const r=rng(31);for(let i=0;i<70;i++){const x=-10+r()*420,y=770+r()*40;el('ellipse',{cx:x,cy:y,rx:9+r()*4,ry:4+r()*2,transform:`rotate(${r()*180} ${x} ${y})`,fill:['#9ab69f','#88a68f','#a9c2ad','#7f9c86'][i%4]},bed)}}
+
+/* snow cover */
+const snowCover=g({fill:'#fff',opacity:0},svg);
+el('path',{d:'M-60,533 C120,523 280,525 460,535 L460,820 L-60,820Z',opacity:.55},snowCover);
+el('path',{d:'M-60,533 C120,523 280,525 460,535 L460,552 C300,546 120,544 -60,552Z'},snowCover);
+el('rect',{x:-20,y:497,width:440,height:4,rx:2},snowCover);
+[[60,548,34,6],[110,542,30,6],[150,575,16,4],[345,628,26,5],[372,640,16,4],[64,628,10,2.5],[200,778,60,6],[330,776,50,5],[40,780,40,5]].forEach(([cx,cy,rx,ry])=>el('ellipse',{cx,cy,rx,ry},snowCover));
+
+/* light layers */
+const fog=el('rect',{x:-200,y:300,width:800,height:520,fill:'url(#fogG)',opacity:0},svg);
+const grayL=el('rect',{x:-200,y:-400,width:800,height:1300,fill:'#9aa3ad',opacity:0},svg);
+const warmL=el('rect',{x:-200,y:-400,width:800,height:1300,fill:'#ffb08a',opacity:0},svg);
+const tintL=el('rect',{x:-200,y:-400,width:800,height:1300,fill:'#1e2346',opacity:0},svg);
+const lampGlow=el('circle',{cx:64,cy:640,r:70,fill:'url(#lampG)',opacity:0},svg);
+const lampCore=el('rect',{x:55,y:632,width:18,height:19,rx:3,fill:'#ffe2b0',opacity:0},svg);
+
+/* ---------- seasons ---------- */
+function camellia(p,x,y,r,open){const f=g({},p);
+  if(!open){el('circle',{cx:x,cy:y,r:r*.45,fill:'#f4ece6',stroke:'#c9d6c4','stroke-width':1.2},f);return}
+  for(let i=0;i<6;i++){const a=i/6*Math.PI*2+.3;el('circle',{cx:x+Math.cos(a)*r*.55,cy:y+Math.sin(a)*r*.55,r:r*.58,fill:'#fffaf6',stroke:'#efe2dc','stroke-width':.8},f)}
+  for(let i=0;i<5;i++){const a=i/5*Math.PI*2;el('circle',{cx:x+Math.cos(a)*r*.28,cy:y+Math.sin(a)*r*.28,r:r*.38,fill:'#fffdfb'},f)}
+  el('circle',{cx:x,cy:y,r:r*.26,fill:'#f2d67f'},f)}
+function petals(p,x,y,r,n,col,center){for(let i=0;i<n;i++){const a=i/n*Math.PI*2;el('ellipse',{cx:x+Math.cos(a)*r*.6,cy:y+Math.sin(a)*r*.6,rx:r*.55,ry:r*.32,fill:col,transform:`rotate(${a*180/Math.PI} ${x+Math.cos(a)*r*.6} ${y+Math.sin(a)*r*.6})`},p)}el('circle',{cx:x,cy:y,r:r*.28,fill:center},p)}
+function tulip(p,x,y,col){el('path',{d:`M${x},${y} L${x},${y+20}`,stroke:'#9bb59a','stroke-width':1.6},p);el('path',{d:`M${x-6},${y} C${x-6},${y-10} ${x-3},${y-12} ${x},${y-8} C${x+3},${y-12} ${x+6},${y-10} ${x+6},${y} C${x+4},${y+5} ${x-4},${y+5} ${x-6},${y}Z`,fill:col},p)}
+function hydr(p,x,y,cols){const r=rng(Math.round(x*7+y));for(let i=0;i<9;i++){const a=r()*Math.PI*2,d=r()*8;el('circle',{cx:x+Math.cos(a)*d,cy:y+Math.sin(a)*d,r:3.2,fill:cols[i%cols.length]},p)}}
+const PAL={
+ spring:{hill:'#d7e4d3',hill2:'#e3ecdc',g1:'#dfead3',g2:'#cfdec4',canopy:['#f7d9de','#f4ccd3','#fae6e9'],cloud:'#ffffff'},
+ summer:{hill:'#c9dcc4',hill2:'#d6e6cf',g1:'#d5e6c9',g2:'#c3d8b6',canopy:['#a9c7a2','#b8d2b0','#9cbe96'],cloud:'#ffffff'},
+ autumn:{hill:'#e2d8c4',hill2:'#ebe2d0',g1:'#ebe2cc',g2:'#ddd1b8',canopy:['#ecc394','#e6ad84','#f1d3a8'],cloud:'#fffaf4'},
+ winter:{hill:'#dde3e2',hill2:'#e8ecea',g1:'#e4e8e1',g2:'#d6dcd4',canopy:null,cloud:'#ffffff'}};
+function buildSeason(se){
+  S.season=se;const P=PAL[se];
+  hills.setAttribute('fill',P.hill);hills2.setAttribute('fill',P.hill2);
+  $('#gd1').setAttribute('stop-color',P.g1);$('#gd2').setAttribute('stop-color',P.g2);
+  canopy.style.display=P.canopy?'':'none';
+  if(P.canopy)canopyCircles.forEach((c,i)=>c.setAttribute('fill',P.canopy[i%3]));
+  camFlowers.innerHTML='';rbFlowers.innerHTML='';bedFlowers.innerHTML='';
+  const r=rng(se.length*101);
+  const camN={winter:17,autumn:9,spring:3,summer:0}[se], budN={winter:5,autumn:6,spring:4,summer:6}[se];
+  for(let i=0;i<camN+budN;i++){const x=34+r()*116,top=612-92*Math.sin(Math.PI*(x-22)/140);const y=top+6+r()*Math.min(60,618-top-8);camellia(camFlowers,x,y,8+r()*3,i<camN)}
+  for(let i=0;i<12;i++){const x=306+r()*84,top=668-50*Math.sin(Math.PI*(x-300)/95),y=top+4+r()*14;
+    if(se==='spring')petals(rbFlowers,x,y,6,5,['#f7d6dc','#fbe9ec'][i%2],'#f3d48a');
+    else if(se==='summer')hydr(rbFlowers,x,y,['#c9d3ef','#d9cdee','#bfd8ea']);
+    else if(se==='autumn')petals(rbFlowers,x,y,6.5,8,['#f4cdb3','#f7dfc9','#f0c69a'][i%3],'#e7b54e');
+    else if(i<5)petals(rbFlowers,x,y,5.5,5,'#fbf4f2','#d9e3a8')}
+  for(let i=0;i<(se==='winter'?9:20);i++){const x=r()*400,y=764+r()*26;
+    if(se==='spring')tulip(bedFlowers,x,y,['#f7d6dc','#fbe7ea','#fffaf5','#f3c6cf'][i%4]);
+    else if(se==='summer')hydr(bedFlowers,x,y,['#c9d3ef','#d9cdee','#bfd8ea','#e3d8f0']);
+    else if(se==='autumn')petals(bedFlowers,x,y,7,8,['#f4cdb3','#f7dfc9','#f0c69a'][i%3],'#e7b54e');
+    else petals(bedFlowers,x,y,6,5,['#fbf4f2','#f4e1e3'][i%2],'#d9e3a8')}
+}
+
+/* ---------- sky / light ---------- */
+const SKY=[[0,'#283052','#454b70'],[4.8,'#2f3658','#5a5a7e'],[6,'#8e98c2','#f2c9b8'],[7.5,'#b9d3ec','#f8e6da'],[12,'#c8e1f3','#eef5f5'],[16.5,'#cfdcec','#f6e8d8'],[18,'#d9c3cc','#f4d2bb'],[19.3,'#7f7aa6','#d9a7a6'],[20.5,'#343b60','#565a7f'],[24,'#283052','#454b70']];
+function skyAt(h){for(let i=0;i<SKY.length-1;i++){const[a,t1,b1]=SKY[i],[b,t2,b2]=SKY[i+1];if(h>=a&&h<=b){const t=(h-a)/(b-a);return[mix(t1,t2,t),mix(b1,b2,t)]}}return[SKY[0][1],SKY[0][2]]}
+function darkAt(h){if(h>=7.5&&h<=17.5)return 0;if(h>=20.5||h<4.8)return .42;if(h<7.5)return .42*(1-(h-4.8)/2.7);return .42*((h-17.5)/3)}
+function updateScene(){
+  const h=hourNow(),se=seasonNow(),w=weatherNow();
+  if(se!==S.season)buildSeason(se);
+  const dark=darkAt(h),overcast={clear:0,cloudy:.55,rain:.75,snow:.6,fog:.65}[w];
+  let[top,bot]=skyAt(h);const k=overcast*(1-dark/.42*.6);
+  top=mix(top,'#b9c1c9',k);bot=mix(bot,'#d9dde0',k);
+  $('#sk1').setAttribute('stop-color',top);$('#sk2').setAttribute('stop-color',bot);
+  tintL.setAttribute('opacity',dark);
+  const warm=(h>=16.8&&h<=19.4)?Math.sin(Math.PI*(h-16.8)/2.6)*.08:(h>=5.6&&h<=7.4)?Math.sin(Math.PI*(h-5.6)/1.8)*.1:0;
+  warmL.setAttribute('opacity',warm*(1-overcast));
+  grayL.setAttribute('opacity',overcast*.18);
+  fog.setAttribute('opacity',w==='fog'?.55:0);
+  const night=dark/.42;
+  stars.setAttribute('opacity',Math.max(0,night-.2)*(w==='clear'?1:.12));
+  // sun & moon
+  const sunVis=h>=5.8&&h<=19;const st=(h-5.8)/13.2;
+  const sx=30+340*st,sy=400-290*Math.sin(Math.PI*st);
+  [sun,sunGlow].forEach(e=>{e.setAttribute('cx',sx);e.setAttribute('cy',sy);e.setAttribute('opacity',sunVis?(1-overcast*.85):0)});
+  const mh=h>=18.5?h-18.5:h+5.5,mt=mh/12.5;const mx=30+340*mt,my=400-290*Math.sin(Math.PI*Math.min(1,mt));
+  moon.setAttribute('transform',`translate(${mx},${my})`);moonGlow.setAttribute('cx',mx);moonGlow.setAttribute('cy',my);
+  const mo=(night>.3&&!(h>=6&&h<=18.5))?(1-overcast*.8):0;moon.setAttribute('opacity',mo);moonGlow.setAttribute('opacity',mo);
+    // clouds
+  const cc=mix(PAL[se].cloud,'#c4cad0',overcast);cloudEls.forEach((c,i)=>{c.setAttribute('fill',mix(cc,'#4b5276',night*.5));c.setAttribute('opacity',(w==='clear'?(i<2?.55:0):.9))});
+  // lantern
+  const lit=night>.25?Math.min(1,night):0;lampGlow.setAttribute('opacity',lit*.9);lampCore.setAttribute('opacity',lit*.85);
+  // snow cover
+  const target=w==='snow'?1:0;S.snow+=(target-S.snow)*(target?0.02:0.004);
+  snowCover.setAttribute('opacity',S.snow.toFixed(3));treeSnow.setAttribute('opacity',(S.snow*(se==='winter'?1:.5)).toFixed(3));
+  const temp=S.real&&S.ov.weather==='auto'?` ${Math.round(S.real.temp)}°`:'';
+  $('#hud').textContent=`${SEASON_CN[se]} · ${WEATHER_CN[w]}${temp} · ${timeCN(h)}`;
+  FX.mode(w,se,night);
+}
+
+/* ---------- particles ---------- */
+const FX=(()=>{const c=$('#fx'),x=c.getContext('2d');let W=0,H=0,dpr=1,cur='',P=[],R=[];
+  function size(){dpr=Math.min(2,window.devicePixelRatio||1);W=c.clientWidth;H=c.clientHeight;c.width=W*dpr;c.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0)}
+  addEventListener('resize',size);size();
+  function make(kind){const n={snow:110,rain:130,petal:14,leaf:11,firefly:18}[kind]||0;P=[];for(let i=0;i<n;i++)P.push(spawn(kind,true))}
+  function spawn(k,init){const p={k,x:Math.random()*W,y:init?Math.random()*H:-20,s:Math.random()};
+    if(k==='snow'){p.r=1+p.s*2.4;p.vy=.35+p.s*.9;p.ph=Math.random()*6}
+    if(k==='rain'){p.l=10+p.s*9;p.vy=8+p.s*5}
+    if(k==='petal'||k==='leaf'){p.vy=.4+p.s*.5;p.ph=Math.random()*6;p.rot=Math.random()*6}
+    if(k==='firefly'){p.y=H*.45+Math.random()*H*.45;p.ph=Math.random()*6}
+    return p}
+  let night=0;
+  function mode(w,se,nt){night=nt;const k=w==='snow'?'snow':w==='rain'?'rain':(se==='summer'&&nt>.5)?'firefly':(se==='spring'&&w==='clear')?'petal':(se==='autumn'&&w!=='fog')?'leaf':'';if(k!==cur){cur=k;make(k)}}
+  function frame(t){x.clearRect(0,0,W,H);
+    for(const p of P){
+      if(p.k==='snow'){p.y+=p.vy;p.x+=Math.sin(t/1400+p.ph)*.35;x.fillStyle=`rgba(255,255,255,${.65+p.s*.3})`;x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()}
+      else if(p.k==='rain'){p.y+=p.vy;p.x-=p.vy*.12;x.strokeStyle=`rgba(150,170,195,${.28+p.s*.25})`;x.lineWidth=1;x.beginPath();x.moveTo(p.x,p.y);x.lineTo(p.x+p.l*.12,p.y-p.l);x.stroke();
+        if(p.y>H*(.72+p.s*.26)){R.push({x:p.x,y:p.y,r:0});Object.assign(p,spawn('rain'))}}
+      else if(p.k==='petal'||p.k==='leaf'){p.y+=p.vy;p.x+=Math.sin(t/1600+p.ph)*.6+.15;p.rot+=.01;x.save();x.translate(p.x,p.y);x.rotate(p.rot+Math.sin(t/900+p.ph));x.fillStyle=p.k==='petal'?'rgba(246,206,214,.9)':(p.s>.5?'rgba(233,178,128,.9)':'rgba(240,206,150,.9)');x.beginPath();x.ellipse(0,0,4,2.2,0,0,7);x.fill();x.restore()}
+      else if(p.k==='firefly'){p.x+=Math.sin(t/2000+p.ph)*.3;p.y+=Math.cos(t/2600+p.ph)*.2;const a=(Math.sin(t/700+p.ph*3)+1)/2;const gr=x.createRadialGradient(p.x,p.y,0,p.x,p.y,7);gr.addColorStop(0,`rgba(255,240,170,${a*.9})`);gr.addColorStop(1,'rgba(255,240,170,0)');x.fillStyle=gr;x.beginPath();x.arc(p.x,p.y,7,0,7);x.fill()}
+      if(p.y>H+20||p.x<-30||p.x>W+30){if(p.k!=='firefly')Object.assign(p,spawn(p.k))}
+    }
+    for(let i=R.length-1;i>=0;i--){const r=R[i];r.r+=.35;const a=.35-r.r/30;if(a<=0){R.splice(i,1);continue}x.strokeStyle=`rgba(170,185,205,${a})`;x.beginPath();x.ellipse(r.x,r.y,r.r,r.r*.32,0,0,7);x.stroke()}
+    requestAnimationFrame(frame)}
+  requestAnimationFrame(frame);return{mode}})();
+
+/* ---------- fox brain ---------- */
+const LINES={idle:['嗯？','今天也在这里～','（歪头）'],angry:['哼！','不理你了！','生气了！'],sad:['呜……','委屈巴巴……','没人陪我……'],full:['好饱～','嗝。','肚子圆圆的'],daze:['……','云好软','（在想事情）'],happy:['嘿嘿～','开心！','喜欢你'],lie:['呼……','（打了个小盹）'],sleep:['呼……','zzz……'],stretch:['嗯——','伸～懒～腰'],hungry:['饿了…','肚子咕咕叫'],eat:['吧唧吧唧','好吃！']};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+let bubbleT=0;
+function say(t,ms=2600){const b=$('#bubble');b.textContent=t;placeBubble();b.classList.add('on');clearTimeout(bubbleT);bubbleT=setTimeout(()=>b.classList.remove('on'),ms)}
+function placeBubble(){const st=$('#stage').getBoundingClientRect(),r=fox.querySelector('.pose:not([style*="none"])')?fox.getBoundingClientRect():fox.getBoundingClientRect();const hb=[...fox.querySelectorAll('.headw')].map(e=>e.getBoundingClientRect()).find(r=>r.width>0)||r;const b=$('#bubble');b.style.left=(hb.left+hb.width/2-st.left)+'px';b.style.top=(hb.top-st.top-10)+'px'}
+function setMood(m){S.mood=m;fox.setAttribute('class','m-'+m)}
+function hungry(){return Date.now()-store.get('fedAt',0)>5*3600e3}
+function brain(){
+  const now=Date.now(),h=hourNow();
+  if(S.forceMood){setMood(S.forceMood);return}
+  if(isNight(h)&&now>S.awakeUntil&&now>S.moodUntil){if(S.mood!=='sleep')setMood('sleep');return}
+  if(now<S.moodUntil)return;
+  if(S.mood==='stretch'||S.mood==='eat'||S.mood==='sleep'||now>S.nextAuto){
+    const r=Math.random();const m=r<.5?'idle':r<.68?'daze':r<.8?'stretch':r<.92?'lie':'happy';
+    setMood(m);S.nextAuto=now+(m==='stretch'?5000:45000+Math.random()*45000);
+    if(m!=='idle'&&Math.random()<.5)say(pick(LINES[m]));
+    else if(m==='idle'&&hungry()&&Math.random()<.6)say(pick(LINES.hungry))}
+}
+
+/* ---------- interaction ---------- */
+const menu=$('#menu'),settings=$('#settings');
+function openMenu(){settings.classList.remove('on');const asleep=S.mood==='sleep';
+  $$('.tab').forEach(t=>t.parentElement.style.display=asleep?'none':'');
+  $$('#menu .pane').forEach(p=>p.classList.remove('on'));
+  if(asleep){$('#p-night').classList.add('on');say('呼……（睡得正香）')}
+  else{$('#p-'+($('.tab.on').dataset.p)).classList.add('on');say(hungry()?pick(LINES.hungry):pick(LINES.idle))}
+  menu.classList.add('on')}
+fox.addEventListener('click',e=>{e.stopPropagation();menu.classList.contains('on')?menu.classList.remove('on'):openMenu()});
+svg.addEventListener('click',()=>{menu.classList.remove('on');settings.classList.remove('on')});
+$$('.tab').forEach(t=>t.onclick=()=>{$$('.tab').forEach(x=>x.classList.toggle('on',x===t));$$('#menu .pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+t.dataset.p))});
+$$('[data-mood]').forEach(b=>b.onclick=()=>{const m=b.dataset.mood;S.forceMood=null;setMood(m);S.moodUntil=Date.now()+(m==='stretch'?5000:150000);S.awakeUntil=Math.max(S.awakeUntil,S.moodUntil);say(pick(LINES[m]));menu.classList.remove('on')});
+$$('[data-food]').forEach(b=>b.onclick=()=>{menu.classList.remove('on');S.forceMood=null;
+  if(Date.now()-store.get('fedAt',0)<30*60e3){setMood('full');S.moodUntil=Date.now()+60000;say('吃不下了…');return}
+  foodT.textContent=b.dataset.food;foodT.setAttribute('opacity',1);setMood('eat');S.moodUntil=Date.now()+4000;S.awakeUntil=Math.max(S.awakeUntil,Date.now()+190000);say(pick(LINES.eat),2000);
+  setTimeout(()=>{foodT.setAttribute('opacity',0);store.set('fedAt',Date.now());setMood('full');S.moodUntil=Date.now()+180000;say(pick(LINES.full))},4000)});
+$$('[data-night]').forEach(b=>b.onclick=()=>{menu.classList.remove('on');
+  if(b.dataset.night==='pat'){say('嗯……（翻了个身）');return}
+  S.awakeUntil=Date.now()+180000;setMood('stretch');S.moodUntil=Date.now()+5000;say('……嗯？天亮了吗')});
+$('#gear').onclick=e=>{e.stopPropagation();menu.classList.remove('on');settings.classList.toggle('on');syncOpts()};
+function syncOpts(){$$('#settings .row').forEach(r=>r.querySelectorAll('.opt').forEach(o=>o.classList.toggle('on',o.dataset.v===S.ov[r.dataset.k])))}
+$$('#settings .opt').forEach(o=>o.onclick=e=>{e.stopPropagation();S.ov[o.parentElement.dataset.k]=o.dataset.v;syncOpts();S.moodUntil=0;S.nextAuto=0;updateScene();brain()});
+
+/* ---------- go ---------- */
+buildSeason(seasonNow());
+S.snow=weatherNow()==='snow'?.7:0;
+updateScene();brain();
+setInterval(()=>{updateScene();brain()},1000);
+fetchWeather().then(updateScene);setInterval(fetchWeather,20*60e3);
+setTimeout(()=>{if(S.mood!=='sleep')say(hungry()?pick(LINES.hungry):'你来啦',2800)},900);
+</script>
+</body>
+</html>
