@@ -142,18 +142,18 @@ o(*￣▽￣*)ブ|开心 得意 嘿嘿 好耶
 (#｀皿´)|生气 咬牙 愤怒 暴躁
 (╬▔皿▔)╯|生气 抓狂 暴躁 握拳
 (・`ω´・)|生气 嘟嘴 认真 哼
-(っ˘̩╭╮˘̩)っ|委屈 难过 哭 要抱抱
-(｡•́︿•̀｡)|委屈 难过 可怜 呜
-(´；ω；`)|哭 难过 委屈 呜呜
-(ಥ﹏ಥ)|哭 委屈 难过 呜呜
-(T_T)|哭 难过 委屈
+(っ˘̩╭╮˘̩)っ|委屈 难过 哭 要抱抱 伤心
+(｡•́︿•̀｡)|委屈 难过 可怜 呜 伤心
+(´；ω；`)|哭 难过 委屈 呜呜 伤心
+(ಥ﹏ಥ)|哭 委屈 难过 呜呜 伤心
+(T_T)|哭 难过 委屈 伤心
 (╥﹏╥)|哭 委屈 难过 伤心
-(ToT)/~~~|哭 再见 挥手 舍不得
-(っ- ‸ – ς)|委屈 难过 叹气 失落
-(´._.`)|失落 难过 低落 小声
+(ToT)/~~~|哭 再见 挥手 舍不得 伤心
+(っ- ‸ – ς)|委屈 难过 叹气 失落 伤心
+(´._.`)|失落 难过 低落 小声 伤心
 (｡•́ - •̀｡)|委屈 可怜 嘟嘴 不开心
 (〒︿〒)|哭 委屈 伤心
-(；へ；)|委屈 想哭 难过
+(；へ；)|委屈 想哭 难过 伤心
 (*/ω＼*)|害羞 捂脸 不好意思 羞
 (⁄ ⁄•⁄ω⁄•⁄ ⁄)|害羞 脸红 不好意思 羞
 (〃▽〃)|害羞 脸红 开心 嘿嘿
@@ -220,7 +220,7 @@ m(_ _)m|鞠躬 谢谢 抱歉 拜托 对不起
 (｡ŏ﹏ŏ)|紧张 担心 害怕 小声
 (((；ꏿ_ꏿ；)))|害怕 发抖 紧张 吓
 (((ﾟДﾟ;)))|害怕 发抖 吓 啊
-(；´Д`)|难过 苦恼 啊 哎
+(；´Д`)|难过 苦恼 啊 哎 伤心
 (´Д`)|哎 苦恼 累 无奈
 _(:3 」∠)_|躺平 累 摆烂 瘫 懒
 _(┐「ε:)_|躺平 累 摆烂 瘫 懒
@@ -251,7 +251,7 @@ _(┐「ε:)_|躺平 累 摆烂 瘫 懒
 φ(゜▽゜*)♪|写 记笔记 开心
 _φ(・_・|记笔记 写 认真 记账
 ( ˘•ω•˘ ).oO|想 发呆 思考 在想
-(´・_・`)|难过 失落 委屈
+(´・_・`)|难过 失落 委屈 伤心
 ( ´ ▽ ` ).｡ｏ♡|喜欢 想你 爱 心
 (✿ ♡‿♡)|喜欢 爱 花痴 心动
 ♡(ӦｖӦ｡)|喜欢 爱 害羞 心
@@ -288,7 +288,7 @@ const TAGS=['常用','我的','开心','凶','拽','嘻嘻','啧','无语','生�
 let tag='';
 function renderTags(){$('tags').innerHTML='';for(const t of TAGS){const b=document.createElement('button');b.className='tag'+(t===tag?' on':'');b.textContent=t;b.onclick=()=>{tag=tag===t?'':t;$('q').value='';renderTags();render()};$('tags').appendChild(b)}}
 function all(){const seen=new Set(),out=[];for(const m of mine.map(x=>({...x,mine:true})).concat(base)){if(seen.has(m.k))continue;seen.add(m.k);out.push(m)}return out}
-function score(m,q){if(!q)return 1;if(m.k.includes(q))return 3;let s=0;for(const t of m.t){if(t===q)s=Math.max(s,3);else if(t.includes(q)||q.includes(t))s=Math.max(s,2)}return s}
+function score(m,q){if(!q)return 1;if(m.k.includes(q))return 3;let s=0;for(const t of m.t){if(t===q)s=Math.max(s,3);else if(t.includes(q)||(t.length>1&&q.includes(t)))s=Math.max(s,2)}return s}
 function card(m){const b=document.createElement('button');b.className='k'+(m.mine?' mine':'');b.title=m.t.join(' ');b.textContent=m.k;
   if(m.mine){const x=document.createElement('span');x.className='x';x.textContent='✕';b.appendChild(x)}
   b.onclick=async()=>{if(document.body.classList.contains('editing')){if(m.mine)return delMine(m);return}
