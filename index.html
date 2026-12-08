@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="32x32" href="lib/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="lib/icon-192.png">
+<link rel="apple-touch-icon" href="lib/apple-touch-icon.png">
+<meta name="theme-color" content="#c2643f">
 <title>小仓管</title>
 <style>
 :root{
@@ -210,7 +215,7 @@ body.editing #list input[type=checkbox]{display:block}
 <script>
 (() => {
 const API = 'https://api.github.com';
-const SELF_REPO = 'vivitrash001/storage', SELF_FILES = ['index.html','hub.html','garden.html','kaomoji.html','.nojekyll','README.md','lib'];
+const SELF_REPO = 'vivitrash001/storage', SELF_FILES = ['index.html','hub.html','garden.html','kaomoji.html','.nojekyll','README.md','lib','manifest.json'];
 const $ = id => document.getElementById(id);
 const store = {
   get(k, d){ try{ const v = localStorage.getItem('xcg.'+k); return v === null ? d : v; }catch{ return d; } },
