@@ -53,10 +53,12 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #fox.m-happy .eyes.happy,#fox.m-happy .mouth.smile,
 #fox.m-sleep .eyes.shut,#fox.m-sleep .mouth.normal,#fox.m-sleep .zzz,
 #fox.m-lie .eyes.shut,#fox.m-lie .mouth.normal,#fox.m-lie .zzz,
-#fox.m-stretch .eyes.happy,#fox.m-stretch .mouth.yawn{display:inline}
+#fox.m-stretch .eyes.happy,#fox.m-stretch .mouth.yawn,
+#fox.m-peckish .eyes.open,#fox.m-peckish .mouth.normal,
+#fox.m-hungry .eyes.wet,#fox.m-hungry .brows.sad,#fox.m-hungry .mouth.sad{display:inline}
 .pose{display:none}
-#fox.m-sleep .pose.sleep,#fox.m-lie .pose.lie,#fox.m-stretch .pose.stretch{display:inline}
-#fox:not(.m-sleep):not(.m-lie):not(.m-stretch) .pose.sit{display:inline}
+#fox.m-sleep .pose.sleep,#fox.m-lie .pose.lie,#fox.m-hungry .pose.lie,#fox.m-stretch .pose.stretch{display:inline}
+#fox:not(.m-sleep):not(.m-lie):not(.m-stretch):not(.m-hungry) .pose.sit{display:inline}
 
 .fb{transform-box:fill-box}
 #fox .breath{transform-box:fill-box;transform-origin:50% 100%;animation:breath 3.2s ease-in-out infinite}
@@ -123,6 +125,19 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #fox .st{transform-box:fill-box;transform-origin:100% 100%;animation:stretch 5s ease-in-out infinite}
 @keyframes stretch{0%{transform:scaleX(.92) scaleY(1.03)}45%,70%{transform:scaleX(1.07) scaleY(.97)}100%{transform:scaleX(.92) scaleY(1.03)}}
 
+/* peckish: sits, looks at the bowl */
+#fox.m-peckish .headw{transform:rotate(7deg) translateX(3px)}
+#fox.m-peckish .eyes.open .pupil{transform:translateX(3px)}
+#fox.m-peckish .eyes.open .hl{transform:translateX(3px)}
+#fox.m-peckish .pose.sit .tail{animation-duration:7s}
+/* hungry: lies by the bowl with a sulky face */
+#fox.m-hungry .pose.lie{transform-box:fill-box;transform-origin:50% 100%;transform:translateX(34px) scaleX(-1)}
+#fox.m-hungry .ear.L{transform:rotate(-52deg) translate(-3px,5px)}#fox.m-hungry .ear.R{transform:rotate(52deg) translate(3px,5px)}
+#fox.m-hungry .headw{animation:wob 3.4s ease-in-out infinite}
+/* accessory */
+#fox .hat{display:none}
+.acc-hat #fox .hat{display:inline}
+
 /* scene bits */
 .star{transform-box:fill-box;transform-origin:center;animation:tw 3s ease-in-out infinite}
 @keyframes tw{50%{opacity:.25;transform:scale(.7)}}
@@ -139,6 +154,7 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
   <div id="bubble"></div>
 
   <div class="sheet" id="menu">
+    <div id="foxInfo" class="note" style="margin:0 2px 8px"></div>
     <div class="tabs"><button class="tab on" data-p="feed">喂食</button><button class="tab" data-p="mood">心情</button></div>
     <div class="pane on" id="p-feed"><div class="grid">
       <button class="chip" style="background:#f8e3dc" data-food="🐟"><i>🐟</i>小鱼干</button>
@@ -147,6 +163,7 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
       <button class="chip" style="background:#f3e5d3" data-food="🍠"><i>🍠</i>烤红薯</button>
       <button class="chip" style="background:#e7ecf3" data-food="🥛"><i>🥛</i>牛奶</button>
       <button class="chip" style="background:#f1e6dc" data-food="🍪"><i>🍪</i>小饼干</button>
+      <button class="chip" style="background:#e5e3f0;grid-column:1/-1" data-pat="1"><i>🤍</i>摸摸头</button>
     </div></div>
     <div class="pane" id="p-mood"><div class="grid">
       <button class="chip" style="background:#f6dcd6" data-mood="angry"><i>💢</i>生气</button>
@@ -169,6 +186,8 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
       <button class="opt" data-v="auto">现在</button><button class="opt" data-v="dawn">清晨</button><button class="opt" data-v="day">白天</button><button class="opt" data-v="dusk">黄昏</button><button class="opt" data-v="night">夜里</button></div>
     <div class="row" data-k="season"><b>季节</b>
       <button class="opt" data-v="auto">跟着日历</button><button class="opt" data-v="spring">春</button><button class="opt" data-v="summer">夏</button><button class="opt" data-v="autumn">秋</button><button class="opt" data-v="winter">冬</button></div>
+    <div class="row" data-k="accessory"><b>配饰</b>
+      <button class="opt" data-v="none">不戴</button><button class="opt" data-v="hat">红毛线帽</button></div>
     <p class="note">这里只是预览，关掉页面就回到「现在」。库比蒂诺冬天几乎不下雪，所以冬天花园里有些日子会自己下一场小雪。</p>
   </div>
 </div>
@@ -184,13 +203,33 @@ function hex(c){c=c.replace('#','');return[0,2,4].map(i=>parseInt(c.substr(i,2),
 function mix(a,b,t){const A=hex(a),B=hex(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')}
 const store={get(k,d){try{const v=localStorage.getItem('garden.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('garden.'+k,JSON.stringify(v))}catch(e){}}};
 
+/* ---------- state: host hooks (window.gardenState) or localStorage ----------
+   Host may define, before or after this script:
+     window.gardenState = { get(): obj|Promise<obj>, onFeed({fedAt,food}), onPet({pets,petAt}) }
+   The garden exposes window.garden = { setState(obj), getState() } so the host can push changes in.
+   State fields: fedAt (ms), food, note, pets, petAt (ms), accessory ('hat'|'none'). */
+const DEF={fedAt:0,food:'',note:'',pets:0,petAt:0,accessory:'hat'};
+let ST={...DEF};
+function hostHook(){const h=window.gardenState;return h&&typeof h.get==='function'?h:null}
+function localState(){const o={};for(const k in DEF)o[k]=store.get(k,DEF[k]);return o}
+function setState(o){if(!o||typeof o!=='object')return;for(const k in DEF)if(o[k]!==undefined&&o[k]!==null)ST[k]=o[k];applyAccessory();if(typeof brainNow==='function')brainNow()}
+async function loadState(){const h=hostHook();let o=null;if(h){try{o=await h.get()}catch(e){}}if(!o)o=localState();setState(o)}
+function writeState(kind,o){Object.assign(ST,o);const h=hostHook(),fn=h&&(kind==='feed'?h.onFeed:h.onPet);
+  if(fn){try{fn.call(h,o)}catch(e){}}else for(const k in o)store.set(k,o[k])}
+function applyAccessory(){const w=document.getElementById('foxWrapG');if(w)w.setAttribute('class',ST.accessory&&ST.accessory!=='none'?'acc-'+ST.accessory:'')}
+window.garden={setState,getState:()=>({...ST})};
+if(window.gardenState&&!window.gardenState.set)window.gardenState.set=setState;
+
 const q=new URLSearchParams(location.search);
 const S={ov:{weather:q.get('w')||'auto',time:q.get('t')||'auto',season:q.get('s')||'auto'},
   real:null,mood:'idle',moodUntil:0,awakeUntil:0,nextAuto:0,snow:0,season:null,forceMood:q.get('m')};
 
 /* ---------- time / season / weather ---------- */
-function hourNow(){if(S.ov.time!=='auto')return{dawn:6.4,day:12,dusk:18.4,night:23.6}[S.ov.time];const d=new Date();return d.getHours()+d.getMinutes()/60}
-function seasonNow(){if(S.ov.season!=='auto')return S.ov.season;const m=new Date().getMonth()+1;return m>=3&&m<=5?'spring':m>=6&&m<=8?'summer':m>=9&&m<=11?'autumn':'winter'}
+/* always California time, whatever timezone the phone is in */
+const LAF=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',hourCycle:'h23'});
+function la(){const o={};for(const p of LAF.formatToParts(new Date()))o[p.type]=+p.value;return{y:o.year,m:o.month,d:o.day,h:o.hour%24,mi:o.minute}}
+function hourNow(){if(S.ov.time!=='auto')return{dawn:6.4,day:12,dusk:18.4,night:23.6}[S.ov.time];const t=la();return t.h+t.mi/60}
+function seasonNow(){if(S.ov.season!=='auto')return S.ov.season;const m=la().m;return m>=3&&m<=5?'spring':m>=6&&m<=8?'summer':m>=9&&m<=11?'autumn':'winter'}
 function weatherNow(){
   if(S.ov.weather!=='auto')return S.ov.weather;
   let w='clear';const season=seasonNow();
@@ -199,7 +238,7 @@ function weatherNow(){
     else if((c>=51&&c<=67)||(c>=80&&c<=82)||c>=95)w='rain';
     else if((c>=71&&c<=77)||c===85||c===86)w='snow';
     if(w==='rain'&&season==='winter'&&S.real.temp<=6)w='snow';}
-  if(season==='winter'&&w!=='rain'&&w!=='snow'){const d=new Date();if(rng(d.getFullYear()*1000+d.getMonth()*40+d.getDate())()<.35)w='snow'}
+  if(season==='winter'&&w!=='rain'&&w!=='snow'){const d=la();if(rng(d.y*1000+(d.m-1)*40+d.d)()<.35)w='snow'}
   return w}
 async function fetchWeather(){
   try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=37.323&longitude=-122.032&current=temperature_2m,weather_code&timezone=America%2FLos_Angeles');
@@ -294,6 +333,7 @@ function head(){return`
 <ellipse class="mouth yawn" cx="0" cy="17" rx="3.6" ry="4.6" fill="#8a4f4a"/>
 <path class="mouth smile" d="M-5,14 Q0,21 5,14Z" fill="#c9726b"/>
 <circle class="mouth o" cx="0" cy="16.5" r="1.7" fill="#8a4f4a"/>
+<g class="hat"><path d="M-25,-25 C-25,-45 25,-45 25,-25Z" fill="#d4544f"/><path d="M-27,-27 L27,-27 L27,-20 L-27,-20Z" fill="#b8433f" rx="3"/><g stroke="#c24b46" stroke-width="1.2" opacity=".7"><path d="M-18,-27 L-18,-20"/><path d="M-9,-27 L-9,-20"/><path d="M0,-27 L0,-20"/><path d="M9,-27 L9,-20"/><path d="M18,-27 L18,-20"/></g><circle cx="0" cy="-46" r="6.5" fill="#f4ece6"/></g>
 <g class="tears" fill="#b5d5ee"><path d="M-17,2 C-19.5,6 -19.5,9 -16.8,9.6 C-14.5,9 -14.5,6 -17,2Z"/><path d="M17,2 C14.5,6 14.5,9 17.2,9.6 C19.5,9 19.5,6 17,2Z"/></g>`}
 const FOX=`
 <g class="pose sit"><g class="hop">
@@ -328,7 +368,7 @@ const FOX=`
   <g transform="translate(-42,-30) scale(.85)"><g class="headw">${head()}</g></g>
 </g></g>
 <rect x="-80" y="-175" width="160" height="182" fill="transparent" style="pointer-events:all"/>`;
-const foxWrap=g({transform:'translate(178,688) scale(1.12)'},svg);
+const foxWrap=g({transform:'translate(178,688) scale(1.12)',id:'foxWrapG'},svg);
 const fox=g({id:'fox',class:'m-idle'},foxWrap);fox.innerHTML=FOX;
 el('ellipse',{cx:178,cy:690,rx:58,ry:7,fill:'#7d6f66',opacity:.12},svg);
 svg.insertBefore(svg.lastChild,foxWrap);
@@ -452,55 +492,67 @@ const FX=(()=>{const c=$('#fx'),x=c.getContext('2d');let W=0,H=0,dpr=1,cur='',P=
   requestAnimationFrame(frame);return{mode}})();
 
 /* ---------- fox brain ---------- */
-const LINES={idle:['嗯？','今天也在这里～','（歪头）'],angry:['哼！','不理你了！','生气了！'],sad:['呜……','委屈巴巴……','没人陪我……'],full:['好饱～','嗝。','肚子圆圆的'],daze:['……','云好软','（在想事情）'],happy:['嘿嘿～','开心！','喜欢你'],lie:['呼……','（打了个小盹）'],sleep:['呼……','zzz……'],stretch:['嗯——','伸～懒～腰'],hungry:['饿了…','肚子咕咕叫'],eat:['吧唧吧唧','好吃！']};
+const LINES={idle:['嗯？','今天也在这里～','（歪头）'],angry:['哼！','不理你了！','生气了！'],sad:['呜……','委屈巴巴……','没人陪我……'],full:['好饱～','嗝。','肚子圆圆的'],daze:['……','云好软','（在想事情）'],happy:['嘿嘿～','开心！','喜欢你'],lie:['呼……','（打了个小盹）'],sleep:['呼……','zzz……'],stretch:['嗯——','伸～懒～腰'],hungry:['饿……','肚子咕咕叫','呜……碗是空的'],peckish:['（盯着碗）','碗空空的…','有点饿了'],eat:['吧唧吧唧','好吃！']};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 let bubbleT=0;
 function say(t,ms=2600){const b=$('#bubble');b.textContent=t;placeBubble();b.classList.add('on');clearTimeout(bubbleT);bubbleT=setTimeout(()=>b.classList.remove('on'),ms)}
 function placeBubble(){const st=$('#stage').getBoundingClientRect(),r=fox.querySelector('.pose:not([style*="none"])')?fox.getBoundingClientRect():fox.getBoundingClientRect();const hb=[...fox.querySelectorAll('.headw')].map(e=>e.getBoundingClientRect()).find(r=>r.width>0)||r;const b=$('#bubble');b.style.left=(hb.left+hb.width/2-st.left)+'px';b.style.top=(hb.top-st.top-10)+'px'}
 function setMood(m){S.mood=m;fox.setAttribute('class','m-'+m)}
-function hungry(){return Date.now()-store.get('fedAt',0)>5*3600e3}
+function hungerLevel(){const a=Date.now()-(+ST.fedAt||0);return a>14*3600e3?2:a>6*3600e3?1:0}
+function hungry(){return hungerLevel()>0}
 function brain(){
   const now=Date.now(),h=hourNow();
   if(S.forceMood){setMood(S.forceMood);return}
   if(isNight(h)&&now>S.awakeUntil&&now>S.moodUntil){if(S.mood!=='sleep')setMood('sleep');return}
   if(now<S.moodUntil)return;
-  if(S.mood==='stretch'||S.mood==='eat'||S.mood==='sleep'||now>S.nextAuto){
-    const r=Math.random();const m=r<.5?'idle':r<.68?'daze':r<.8?'stretch':r<.92?'lie':'happy';
+  const hl=hungerLevel();
+  if(hl===2){if(S.mood!=='hungry'){setMood('hungry');say(pick(LINES.hungry))}return}
+  if(S.mood==='hungry'||S.mood==='stretch'||S.mood==='eat'||S.mood==='sleep'||now>S.nextAuto){
+    const r=Math.random();let m=r<.5?'idle':r<.68?'daze':r<.8?'stretch':r<.92?'lie':'happy';
+    if(hl===1&&Math.random()<.6)m='peckish';
     setMood(m);S.nextAuto=now+(m==='stretch'?5000:45000+Math.random()*45000);
     if(m!=='idle'&&Math.random()<.5)say(pick(LINES[m]));
-    else if(m==='idle'&&hungry()&&Math.random()<.6)say(pick(LINES.hungry))}
+    else if(m==='idle'&&hungry()&&Math.random()<.6)say(pick(LINES.peckish))}
 }
+function brainNow(){S.nextAuto=0;brain()}
 
 /* ---------- interaction ---------- */
 const menu=$('#menu'),settings=$('#settings');
-function openMenu(){settings.classList.remove('on');const asleep=S.mood==='sleep';
+function ago(t){if(!t)return'';const m=Math.round((Date.now()-t)/60e3);return m<1?'刚刚':m<60?m+' 分钟前':m<1440?Math.round(m/60)+' 小时前':Math.round(m/1440)+' 天前'}
+function renderInfo(){const a=[];if(ST.fedAt)a.push('上次吃饭：'+ago(ST.fedAt)+(ST.food?' · '+ST.food:''));if(ST.note)a.push(ST.note);if(ST.pets)a.push('被摸了 '+ST.pets+' 次');$('#foxInfo').innerHTML=a.map(x=>String(x).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))).join('<br>');$('#foxInfo').style.display=a.length?'':'none'}
+function openMenu(){settings.classList.remove('on');renderInfo();const asleep=S.mood==='sleep';
   $$('.tab').forEach(t=>t.parentElement.style.display=asleep?'none':'');
   $$('#menu .pane').forEach(p=>p.classList.remove('on'));
   if(asleep){$('#p-night').classList.add('on');say('呼……（睡得正香）')}
-  else{$('#p-'+($('.tab.on').dataset.p)).classList.add('on');say(hungry()?pick(LINES.hungry):pick(LINES.idle))}
+  else{$('#p-'+($('.tab.on').dataset.p)).classList.add('on');const hl=hungerLevel();say(hl===2?pick(LINES.hungry):hl===1?pick(LINES.peckish):pick(LINES.idle))}
   menu.classList.add('on')}
 fox.addEventListener('click',e=>{e.stopPropagation();menu.classList.contains('on')?menu.classList.remove('on'):openMenu()});
 svg.addEventListener('click',()=>{menu.classList.remove('on');settings.classList.remove('on')});
 $$('.tab').forEach(t=>t.onclick=()=>{$$('.tab').forEach(x=>x.classList.toggle('on',x===t));$$('#menu .pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+t.dataset.p))});
 $$('[data-mood]').forEach(b=>b.onclick=()=>{const m=b.dataset.mood;S.forceMood=null;setMood(m);S.moodUntil=Date.now()+(m==='stretch'?5000:150000);S.awakeUntil=Math.max(S.awakeUntil,S.moodUntil);say(pick(LINES[m]));menu.classList.remove('on')});
 $$('[data-food]').forEach(b=>b.onclick=()=>{menu.classList.remove('on');S.forceMood=null;
-  if(Date.now()-store.get('fedAt',0)<30*60e3){setMood('full');S.moodUntil=Date.now()+60000;say('吃不下了…');return}
+  if(Date.now()-(+ST.fedAt||0)<30*60e3){setMood('full');S.moodUntil=Date.now()+60000;say('吃不下了…');return}
   foodT.textContent=b.dataset.food;foodT.setAttribute('opacity',1);setMood('eat');S.moodUntil=Date.now()+4000;S.awakeUntil=Math.max(S.awakeUntil,Date.now()+190000);say(pick(LINES.eat),2000);
-  setTimeout(()=>{foodT.setAttribute('opacity',0);store.set('fedAt',Date.now());setMood('full');S.moodUntil=Date.now()+180000;say(pick(LINES.full))},4000)});
+  const foodName=b.textContent.trim();setTimeout(()=>{foodT.setAttribute('opacity',0);writeState('feed',{fedAt:Date.now(),food:'懒懒喂的'+foodName});setMood('full');S.moodUntil=Date.now()+180000;say(pick(LINES.full))},4000)});
+function pat(){writeState('pet',{pets:(+ST.pets||0)+1,petAt:Date.now()})}
+$$('[data-pat]').forEach(b=>b.onclick=()=>{menu.classList.remove('on');pat();S.forceMood=null;
+  if(S.mood==='hungry'){say('……还是饿（蹭蹭你的手）');return}
+  setMood('happy');S.moodUntil=Date.now()+6000;say(pick(['嘿嘿～','（眯起眼睛）','再摸一下嘛']))});
 $$('[data-night]').forEach(b=>b.onclick=()=>{menu.classList.remove('on');
-  if(b.dataset.night==='pat'){say('嗯……（翻了个身）');return}
+  if(b.dataset.night==='pat'){pat();say('嗯……（翻了个身）');return}
   S.awakeUntil=Date.now()+180000;setMood('stretch');S.moodUntil=Date.now()+5000;say('……嗯？天亮了吗')});
 $('#gear').onclick=e=>{e.stopPropagation();menu.classList.remove('on');settings.classList.toggle('on');syncOpts()};
-function syncOpts(){$$('#settings .row').forEach(r=>r.querySelectorAll('.opt').forEach(o=>o.classList.toggle('on',o.dataset.v===S.ov[r.dataset.k])))}
-$$('#settings .opt').forEach(o=>o.onclick=e=>{e.stopPropagation();S.ov[o.parentElement.dataset.k]=o.dataset.v;syncOpts();S.moodUntil=0;S.nextAuto=0;updateScene();brain()});
+function syncOpts(){$$('#settings .row').forEach(r=>r.querySelectorAll('.opt').forEach(o=>o.classList.toggle('on',o.dataset.v===(r.dataset.k==='accessory'?(ST.accessory||'none'):S.ov[r.dataset.k]))))}
+$$('#settings .opt').forEach(o=>o.onclick=e=>{e.stopPropagation();const k=o.parentElement.dataset.k;if(k==='accessory'){ST.accessory=o.dataset.v;store.set('accessory',o.dataset.v);applyAccessory();syncOpts();return}S.ov[k]=o.dataset.v;syncOpts();S.moodUntil=0;S.nextAuto=0;updateScene();brain()});
 
 /* ---------- go ---------- */
 buildSeason(seasonNow());
+applyAccessory();loadState();setInterval(loadState,5*60e3);
 S.snow=weatherNow()==='snow'?.7:0;
 updateScene();brain();
 setInterval(()=>{updateScene();brain()},1000);
 fetchWeather().then(updateScene);setInterval(fetchWeather,20*60e3);
-setTimeout(()=>{if(S.mood!=='sleep')say(hungry()?pick(LINES.hungry):'你来啦',2800)},900);
+setTimeout(()=>{if(S.mood!=='sleep'){const hl=hungerLevel();say(hl===2?pick(LINES.hungry):hl===1?pick(LINES.peckish):'你来啦',2800)}},900);
 </script>
 </body>
 </html>
