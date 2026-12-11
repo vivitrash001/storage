@@ -34,109 +34,18 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .opt.on{background:#e6c3b5}
 .note{font-size:11px;color:var(--mute);line-height:1.6;margin:0}
 
-/* ---------- fox ---------- */
-.fur{fill:#f1b48e;stroke:rgba(170,105,80,.28);stroke-width:1.2}
-.cream{fill:#fff5ec}
-.inner{fill:#f6c4bc}
-.tip{fill:#c98d74}
-.pupil{fill:#3b2b2b}.hl{fill:#fff}
-.blush{fill:#f3a69c;opacity:.5}
-.nose{fill:#4a3434}
-.ln{fill:none;stroke:#4a3434;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#fox .eyes,#fox .brows,#fox .mouth,#fox .tears,#fox .anger,#fox .heart,#fox .zzz,#fox .fly{display:none}
-#fox.m-idle .eyes.open,#fox.m-idle .mouth.normal,
-#fox.m-angry .eyes.open,#fox.m-angry .brows.angry,#fox.m-angry .mouth.grr,#fox.m-angry .anger,
-#fox.m-sad .eyes.wet,#fox.m-sad .brows.sad,#fox.m-sad .mouth.sad,#fox.m-sad .tears,
-#fox.m-full .eyes.happy,#fox.m-full .mouth.normal,#fox.m-full .heart,
-#fox.m-eat .eyes.happy,#fox.m-eat .mouth.o,
-#fox.m-daze .eyes.dot,#fox.m-daze .mouth.o,#fox.m-daze .fly,
-#fox.m-happy .eyes.happy,#fox.m-happy .mouth.smile,
-#fox.m-sleep .eyes.shut,#fox.m-sleep .mouth.normal,#fox.m-sleep .zzz,
-#fox.m-lie .eyes.shut,#fox.m-lie .mouth.normal,#fox.m-lie .zzz,
-#fox.m-stretch .eyes.happy,#fox.m-stretch .mouth.yawn,
-#fox.m-peckish .eyes.open,#fox.m-peckish .mouth.normal,
-#fox.m-hungry .eyes.wet,#fox.m-hungry .brows.sad,#fox.m-hungry .mouth.sad{display:inline}
-.pose{display:none}
-#fox.m-sleep .pose.sleep,#fox.m-lie .pose.lie,#fox.m-hungry .pose.lie,#fox.m-stretch .pose.stretch{display:inline}
-#fox:not(.m-sleep):not(.m-lie):not(.m-stretch):not(.m-hungry) .pose.sit{display:inline}
-
-.fb{transform-box:fill-box}
+/* ---------- fox (picture sprites, two forms) ---------- */
 #fox .breath{transform-box:fill-box;transform-origin:50% 100%;animation:breath 3.2s ease-in-out infinite}
-#fox .breath.slow{animation-duration:4.6s}
-@keyframes breath{50%{transform:scale(1.012,1.03)}}
-#fox .eyes.open .e,#fox .eyes.wet .e{transform-box:fill-box;transform-origin:center;animation:blink 5.5s infinite}
-#fox .eyes .e:nth-child(2){animation-delay:.02s}
-@keyframes blink{0%,93%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
-#fox .tail{transform-box:fill-box;transform-origin:0% 85%;animation:sway 4s ease-in-out infinite}
-@keyframes sway{50%{transform:rotate(7deg)}}
-#fox .ear{transform-box:fill-box;transform-origin:50% 100%;transition:transform .5s}
-#fox.m-idle .ear.R{animation:twitch 7s infinite}
-@keyframes twitch{0%,88%,100%{transform:none}90%{transform:rotate(14deg)}92%{transform:none}94%{transform:rotate(9deg)}96%{transform:none}}
-#fox .headw{transform-box:fill-box;transform-origin:50% 90%}
-#fox .hop{transform-box:fill-box;transform-origin:50% 100%}
-/* angry */
-#fox.m-angry .ear.L{transform:rotate(-30deg)}#fox.m-angry .ear.R{transform:rotate(30deg)}
-#fox.m-angry .eyes.open .e{animation:none;transform:scaleY(.72)}
-#fox.m-angry .pose.sit .tail{animation:puff .32s ease-in-out infinite alternate}
-@keyframes puff{from{transform:scale(1.14) rotate(-5deg)}to{transform:scale(1.18) rotate(5deg)}}
-#fox.m-angry .hop{animation:stomp .7s ease-in-out infinite}
-@keyframes stomp{0%,100%{transform:none}30%{transform:translateY(-5px)}45%{transform:none}}
-#fox.m-angry .blush{fill:#ee8f86;opacity:.75}
-#fox .anger{transform-box:fill-box;transform-origin:center;animation:throb .6s ease-in-out infinite alternate}
-@keyframes throb{to{transform:scale(1.25)}}
-/* sad */
-#fox.m-sad .ear.L{transform:rotate(-58deg) translate(-3px,5px)}#fox.m-sad .ear.R{transform:rotate(58deg) translate(3px,5px)}
-#fox.m-sad .headw{animation:wob 2.6s ease-in-out infinite}
-@keyframes wob{50%{transform:rotate(-6deg) translateY(2px)}}
-#fox.m-sad .pose.sit .tail{animation:none;transform:rotate(16deg)}
-#fox .tears path{transform-box:fill-box;animation:drip 1.8s ease-in infinite}
-#fox .tears path:nth-child(2){animation-delay:.9s}
-@keyframes drip{0%{transform:translateY(-2px);opacity:0}25%{opacity:1}100%{transform:translateY(9px);opacity:0}}
-/* full / eat */
-#fox .belly{transform-box:fill-box;transform-origin:50% 70%;transition:transform .8s}
-#fox.m-full .belly{transform:scale(1.13,1.08)}
-#fox.m-full .hop{animation:pat 1.8s ease-in-out infinite}
-@keyframes pat{50%{transform:scale(1.02,.98)}}
-#fox .heart{transform-box:fill-box;animation:float 2.4s ease-out infinite}
-@keyframes float{0%{transform:translateY(6px);opacity:0}30%{opacity:1}100%{transform:translateY(-14px);opacity:0}}
-#fox.m-eat .headw{animation:nom .45s ease-in-out infinite}
-@keyframes nom{50%{transform:translate(4px,7px) rotate(7deg)}}
-/* daze */
-#fox.m-daze .headw{animation:tilt 7s ease-in-out infinite}
-@keyframes tilt{0%,100%{transform:rotate(0)}50%{transform:rotate(10deg)}}
-#fox.m-daze .pose.sit .tail{animation-duration:9s}
-#fox .fly{transform-box:fill-box;animation:fly 9s ease-in-out infinite}
-@keyframes fly{0%{transform:translate(0,0)}25%{transform:translate(30px,-18px)}50%{transform:translate(70px,-4px)}75%{transform:translate(38px,10px)}100%{transform:translate(0,0)}}
-#fox .wing{transform-box:fill-box;transform-origin:100% 50%;animation:flap .25s ease-in-out infinite alternate}
-#fox .wing.r{transform-origin:0% 50%}
-@keyframes flap{to{transform:scaleX(.3)}}
-/* happy */
-#fox.m-happy .hop{animation:bounce .55s ease-in-out infinite}
-@keyframes bounce{50%{transform:translateY(-6px)}}
-#fox.m-happy .pose.sit .tail{animation:sway .45s ease-in-out infinite}
-/* sleep / lie */
+#fox.m-sleep .breath,#fox.m-lie .breath{animation-duration:4.6s}
+#fox.m-eat .breath,#fox.m-stretch .breath,#fox.m-pounce .breath{animation:none}
+@keyframes breath{50%{transform:scale(1.008,1.018)}}
+#fox.m-happy .breath{animation:bounce .55s ease-in-out infinite}
+@keyframes bounce{50%{transform:translateY(-5px)}}
+#fox .zzz{display:none}
+#fox.m-sleep .zzz,#fox.m-lie .zzz{display:inline}
 #fox .zzz text{transform-box:fill-box;animation:zz 3.6s ease-out infinite;opacity:0}
 #fox .zzz text:nth-child(2){animation-delay:1.2s}#fox .zzz text:nth-child(3){animation-delay:2.4s}
-@keyframes zz{0%{transform:translate(0,0);opacity:0}20%{opacity:.85}100%{transform:translate(14px,-26px);opacity:0}}
-#fox.m-sleep .ear,#fox.m-lie .ear{transform:rotate(-14deg)}
-#fox.m-sleep .ear.R,#fox.m-lie .ear.R{transform:rotate(14deg)}
-#fox .lazy{animation-duration:7s}
-/* stretch */
-#fox .st{transform-box:fill-box;transform-origin:100% 100%;animation:stretch 5s ease-in-out infinite}
-@keyframes stretch{0%{transform:scaleX(.92) scaleY(1.03)}45%,70%{transform:scaleX(1.07) scaleY(.97)}100%{transform:scaleX(.92) scaleY(1.03)}}
-
-/* peckish: sits, looks at the bowl */
-#fox.m-peckish .headw{transform:rotate(7deg) translateX(3px)}
-#fox.m-peckish .eyes.open .pupil{transform:translateX(3px)}
-#fox.m-peckish .eyes.open .hl{transform:translateX(3px)}
-#fox.m-peckish .pose.sit .tail{animation-duration:7s}
-/* hungry: lies by the bowl with a sulky face */
-#fox.m-hungry .pose.lie{transform-box:fill-box;transform-origin:50% 100%;transform:translateX(34px) scaleX(-1)}
-#fox.m-hungry .ear.L{transform:rotate(-52deg) translate(-3px,5px)}#fox.m-hungry .ear.R{transform:rotate(52deg) translate(3px,5px)}
-#fox.m-hungry .headw{animation:wob 3.4s ease-in-out infinite}
-/* accessory */
-#fox .hat{display:none}
-.acc-hat #fox .hat{display:inline}
+@keyframes zz{0%{transform:translate(0,0);opacity:0}20%{opacity:.85}100%{transform:translate(40px,-70px);opacity:0}}
 
 /* scene bits */
 .star{transform-box:fill-box;transform-origin:center;animation:tw 3s ease-in-out infinite}
@@ -186,6 +95,8 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
       <button class="opt" data-v="auto">现在</button><button class="opt" data-v="dawn">清晨</button><button class="opt" data-v="day">白天</button><button class="opt" data-v="dusk">黄昏</button><button class="opt" data-v="night">夜里</button></div>
     <div class="row" data-k="season"><b>季节</b>
       <button class="opt" data-v="auto">跟着日历</button><button class="opt" data-v="spring">春</button><button class="opt" data-v="summer">夏</button><button class="opt" data-v="autumn">秋</button><button class="opt" data-v="winter">冬</button></div>
+    <div class="row" data-k="form"><b>样子</b>
+      <button class="opt" data-v="fox">小狐狸</button><button class="opt" data-v="doll">狐狸姑娘</button></div>
     <div class="row" data-k="accessory"><b>配饰</b>
       <button class="opt" data-v="none">不戴</button><button class="opt" data-v="hat">红毛线帽</button></div>
     <p class="note">这里只是预览，关掉页面就回到「现在」。库比蒂诺冬天几乎不下雪，所以冬天花园里有些日子会自己下一场小雪。</p>
@@ -207,8 +118,8 @@ const store={get(k,d){try{const v=localStorage.getItem('garden.'+k);return v==nu
    Host may define, before or after this script:
      window.gardenState = { get(): obj|Promise<obj>, onFeed({fedAt,food}), onPet({pets,petAt}) }
    The garden exposes window.garden = { setState(obj), getState() } so the host can push changes in.
-   State fields: fedAt (ms), food, note, pets, petAt (ms), accessory ('hat'|'none'). */
-const DEF={fedAt:0,food:'',note:'',pets:0,petAt:0,accessory:'hat'};
+   State fields: fedAt (ms), food, note, pets, petAt (ms), accessory ('hat'|'none'), form ('fox'|'doll'). */
+const DEF={fedAt:0,food:'',note:'',pets:0,petAt:0,accessory:'hat',form:'fox'};
 let ST={...DEF};
 function hostHook(){const h=window.gardenState;return h&&typeof h.get==='function'?h:null}
 function localState(){const o={};for(const k in DEF)o[k]=store.get(k,DEF[k]);return o}
@@ -216,7 +127,6 @@ function setState(o){if(!o||typeof o!=='object')return;for(const k in DEF)if(o[k
 async function loadState(){const h=hostHook();let o=null;if(h){try{o=await h.get()}catch(e){}}if(!o)o=localState();setState(o)}
 function writeState(kind,o){Object.assign(ST,o);const h=hostHook(),fn=h&&(kind==='feed'?h.onFeed:h.onPet);
   if(fn){try{fn.call(h,o)}catch(e){}}else for(const k in o)store.set(k,o[k])}
-function applyAccessory(){const w=document.getElementById('foxWrapG');if(w)w.setAttribute('class',ST.accessory&&ST.accessory!=='none'?'acc-'+ST.accessory:'')}
 window.garden={setState,getState:()=>({...ST})};
 if(window.gardenState&&!window.gardenState.set)window.gardenState.set=setState;
 
@@ -311,65 +221,52 @@ el('ellipse',{cx:0,cy:0,rx:17,ry:4.5,fill:'#e7dad1'},bowl);
 const foodT=el('text',{x:0,y:-1,'font-size':15,'text-anchor':'middle',opacity:0},bowl);
 el('path',{d:'M-18,0 Q-16,13 0,14 Q16,13 18,0 Q0,6 -18,0Z',fill:'#f8f0ea',stroke:'#e2d3c9'},bowl);
 
-/* fox */
-function head(){return`
-<g class="ear L"><path class="fur" d="M-31,-10 L-25,-50 L-5,-24Z"/><path class="inner" d="M-26,-16 L-23.5,-41 L-12,-23Z"/><path class="tip" d="M-27.4,-41 L-25,-50 L-21.3,-44.5Z"/></g>
-<g class="ear R"><path class="fur" d="M31,-10 L25,-50 L5,-24Z"/><path class="inner" d="M26,-16 L23.5,-41 L12,-23Z"/><path class="tip" d="M27.4,-41 L25,-50 L21.3,-44.5Z"/></g>
-<path class="fur" d="M-40,4 C-42,-22 -20,-34 0,-34 C20,-34 42,-22 40,4 C34,20 14,28 0,28 C-14,28 -34,20 -40,4Z"/>
-<path class="fur" d="M-39,0 L-48,11 L-36,10Z"/><path class="fur" d="M39,0 L48,11 L36,10Z"/>
-<path class="cream" d="M-37,7 C-25,1 -12,4 0,13 C12,4 25,1 37,7 C30,21 13,28 0,28 C-13,28 -30,21 -37,7Z"/>
-<ellipse class="blush" cx="-24" cy="9" rx="5.5" ry="3.2"/><ellipse class="blush" cx="24" cy="9" rx="5.5" ry="3.2"/>
-<g class="eyes open"><g class="e"><ellipse class="pupil" cx="-14" cy="-4" rx="4.3" ry="5.4"/><circle class="hl" cx="-12.6" cy="-6" r="1.5"/></g><g class="e"><ellipse class="pupil" cx="14" cy="-4" rx="4.3" ry="5.4"/><circle class="hl" cx="15.4" cy="-6" r="1.5"/></g></g>
-<g class="eyes wet"><g class="e"><ellipse class="pupil" cx="-14" cy="-3" rx="5.2" ry="6.2"/><circle class="hl" cx="-12.2" cy="-5.6" r="1.9"/><circle class="hl" cx="-15.8" cy="-.5" r="1"/></g><g class="e"><ellipse class="pupil" cx="14" cy="-3" rx="5.2" ry="6.2"/><circle class="hl" cx="15.8" cy="-5.6" r="1.9"/><circle class="hl" cx="12.2" cy="-.5" r="1"/></g></g>
-<g class="eyes happy ln"><path d="M-19,-3 Q-14,-9.5 -9,-3"/><path d="M9,-3 Q14,-9.5 19,-3"/></g>
-<g class="eyes shut ln"><path d="M-19,-5 Q-14,0 -9,-5"/><path d="M9,-5 Q14,0 19,-5"/></g>
-<g class="eyes dot"><circle class="pupil" cx="-13" cy="-7" r="2.7"/><circle class="pupil" cx="15" cy="-7" r="2.7"/></g>
-<g class="brows angry ln"><path d="M-21,-16 L-9,-11"/><path d="M21,-16 L9,-11"/></g>
-<g class="brows sad ln"><path d="M-20,-11 L-9,-15"/><path d="M20,-11 L9,-15"/></g>
-<ellipse class="nose" cx="0" cy="10" rx="3.3" ry="2.4"/>
-<path class="mouth normal ln" style="stroke-width:1.4" d="M-5,14 Q-2.5,17.5 0,14 Q2.5,17.5 5,14"/>
-<path class="mouth sad ln" style="stroke-width:1.4" d="M-4,18 Q0,14.5 4,18"/>
-<path class="mouth grr ln" style="stroke-width:1.4" d="M-5,17 L-2.5,15 L0,17 L2.5,15 L5,17"/>
-<ellipse class="mouth yawn" cx="0" cy="17" rx="3.6" ry="4.6" fill="#8a4f4a"/>
-<path class="mouth smile" d="M-5,14 Q0,21 5,14Z" fill="#c9726b"/>
-<circle class="mouth o" cx="0" cy="16.5" r="1.7" fill="#8a4f4a"/>
-<g class="hat"><path d="M-25,-25 C-25,-45 25,-45 25,-25Z" fill="#d4544f"/><path d="M-27,-27 L27,-27 L27,-20 L-27,-20Z" fill="#b8433f" rx="3"/><g stroke="#c24b46" stroke-width="1.2" opacity=".7"><path d="M-18,-27 L-18,-20"/><path d="M-9,-27 L-9,-20"/><path d="M0,-27 L0,-20"/><path d="M9,-27 L9,-20"/><path d="M18,-27 L18,-20"/></g><circle cx="0" cy="-46" r="6.5" fill="#f4ece6"/></g>
-<g class="tears" fill="#b5d5ee"><path d="M-17,2 C-19.5,6 -19.5,9 -16.8,9.6 C-14.5,9 -14.5,6 -17,2Z"/><path d="M17,2 C14.5,6 14.5,9 17.2,9.6 C19.5,9 19.5,6 17,2Z"/></g>`}
-const FOX=`
-<g class="pose sit"><g class="hop">
-  <g transform="translate(18,-16)"><g class="tail"><path class="fur" d="M0,8 C52,11 77,-24 62,-64 C54,-84 37,-79 40,-62 C44,-39 27,-19 0,-14Z"/><path class="cream" d="M53,-55 C60,-79 43,-84 40,-66 C41,-60 46,-56 53,-55Z"/></g></g>
-  <ellipse class="fur" cx="-24" cy="-14" rx="13" ry="15"/><ellipse class="fur" cx="24" cy="-14" rx="13" ry="15"/>
-  <g class="breath"><path class="fur" d="M-30,-5 C-38,-40 -26,-80 0,-82 C26,-80 38,-40 30,-5 C20,2 -20,2 -30,-5Z"/>
-    <path class="cream belly" d="M-16,-9 C-23,-40 -12,-68 0,-70 C12,-68 23,-40 16,-9 C8,-3 -8,-3 -16,-9Z"/></g>
-  <ellipse class="cream" cx="-11" cy="-3" rx="9" ry="6"/><ellipse class="cream" cx="11" cy="-3" rx="9" ry="6"/>
-  <g transform="translate(0,-92)"><g class="headw">${head()}<text class="anger" x="22" y="-24" font-size="15">💢</text></g></g>
-  <path class="heart" fill="#f2a4a8" d="M40,-128 C40,-133 46,-134 47,-129 C48,-134 54,-133 54,-128 C54,-123 47,-119 47,-119 C47,-119 40,-123 40,-128Z"/>
-  <g class="fly" transform="translate(-70,-150)"><g><path class="wing" d="M0,0 C-8,-9 -14,-2 -8,3Z" fill="#f4dbe6"/><path class="wing r" d="M0,0 C8,-9 14,-2 8,3Z" fill="#f4dbe6"/><ellipse rx="1.2" ry="4" fill="#9a7f86"/></g></g>
-</g></g>
-<g class="pose sleep"><g class="breath slow">
-  <ellipse class="fur" cx="5" cy="-24" rx="54" ry="26"/><ellipse class="fur" cx="34" cy="-24" rx="22" ry="20"/>
-  <g transform="translate(-24,-40) rotate(-8) scale(.82)"><g class="headw">${head()}</g></g>
-  <path class="fur" d="M52,-18 C66,6 20,12 -28,6 C-52,3 -60,-10 -48,-14 C-22,-5 22,-4 44,-28Z"/>
-  <path class="cream" d="M-28,6 C-52,3 -60,-10 -48,-14 C-42,-12 -36,-10 -31,-9 C-35,-4 -34,2 -28,6Z"/>
-  <g class="zzz" fill="#8f86a8" font-size="13" font-weight="600"><text x="-6" y="-82">z</text><text x="-6" y="-82">z</text><text x="-6" y="-82">Z</text></g>
-</g></g>
-<g class="pose lie"><g class="breath slow">
-  <g transform="translate(50,-16)"><g class="tail lazy"><path class="fur" d="M0,2 C30,6 56,-2 64,-18 C66,-27 55,-29 51,-21 C43,-9 22,-9 0,-12Z"/><path class="cream" d="M51,-21 C55,-29 66,-27 64,-18 C62,-14 58,-12 55,-12 C54,-15 53,-18 51,-21Z"/></g></g>
-  <ellipse class="fur" cx="12" cy="-20" rx="48" ry="21"/><ellipse class="fur" cx="40" cy="-22" rx="18" ry="17"/>
-  <g transform="translate(-30,-38) scale(.9)"><g class="headw">${head()}</g></g>
-  <ellipse class="cream" cx="-44" cy="-5" rx="12" ry="6"/><ellipse class="cream" cx="-17" cy="-5" rx="12" ry="6"/>
-  <g class="zzz" fill="#8f86a8" font-size="12" font-weight="600"><text x="-4" y="-78">z</text><text x="-4" y="-78">z</text><text x="-4" y="-78">Z</text></g>
-</g></g>
-<g class="pose stretch"><g class="st">
-  <g transform="translate(36,-58)"><g class="tail"><path class="fur" d="M0,0 C20,-10 30,-40 18,-62 C12,-72 2,-68 5,-58 C10,-40 4,-20 -4,-8Z"/><path class="cream" d="M18,-62 C12,-72 2,-68 5,-58 C7,-54 9,-50 10,-48 C14,-52 18,-57 18,-62Z"/></g></g>
-  <rect class="fur" x="16" y="-42" width="14" height="42" rx="7"/><rect class="fur" x="31" y="-42" width="14" height="42" rx="7"/>
-  <path class="fur" d="M-40,-12 C-30,-30 8,-64 36,-60 C50,-57 50,-36 36,-30 C10,-20 -20,-4 -40,-4Z"/>
-  <ellipse class="fur" cx="-56" cy="-5" rx="20" ry="6"/><ellipse class="cream" cx="-71" cy="-5" rx="6.5" ry="5"/>
-  <g transform="translate(-42,-30) scale(.85)"><g class="headw">${head()}</g></g>
-</g></g>
-<rect x="-80" y="-175" width="160" height="182" fill="transparent" style="pointer-events:all"/>`;
+/* fox: picture sprites drawn by 诺亚, two forms (狐狸 / 狐狸姑娘). 512px canvas, feet at y=466. */
+const FOXDIR='lib/fox/';
+const FORMS={fox:{s:.355,head:[335,160]},doll:{s:.42,head:[270,115]}};
+const HAT={"fox":{"angry":[26,90],"doze":[35,140],"eating-01":[47,14],"eating-02":[30,58],"eating-03":[13,16],"full":[-11,-14],"happy":[-21,-28],"hungry":[14,136],"idle-gaze":[7,-2],"sad":[-6,-14],"sleep":[3,134],"snow-pounce-01":[-25,8],"snow-pounce-02":[10,24],"snow-pounce-03":null,"snow-pounce-04":[-17,26],"standing":[-1,0],"stretch-yawn-01":[17,38],"stretch-yawn-02":[-5,96],"stretch-yawn-03":[15,46],"watch-bowl":[54,20]},"doll":{"angry":[-2,0],"bored-stretch":[-16,-8],"doze":[8,90],"eating-01":[4,78],"eating-02":[6,74],"eating-03":[4,76],"full":[-4,82],"happy":[0,0],"hungry":[-34,180],"idle-gaze":[0,0],"nose-pick":[-2,0],"sad":[0,78],"shy-blush":[-6,2],"sleep":[-18,152],"snow-pounce-01":[-10,0],"snow-pounce-02":[-26,6],"snow-pounce-03":null,"snow-pounce-04":[0,6],"standing":[0,0],"stretch-yawn-01":[2,-8],"stretch-yawn-02":[2,-8],"stretch-yawn-03":[0,-8],"watch-bowl":[2,72]}};
+const ONE=n=>({f:[[n]]});
+function frames(form,m){const D=form==='doll';
+  switch(m){
+    case 'idle':return ONE('standing');
+    case 'daze':return ONE('idle-gaze');
+    case 'lie':return ONE('doze');
+    case 'peckish':return ONE('watch-bowl');
+    case 'eat':return{loop:1,f:[['eating-01',450],['eating-02',450],['eating-03',450]]};
+    case 'stretch':return{f:[['stretch-yawn-01',900],['stretch-yawn-02',2300],['stretch-yawn-03']]};
+    case 'pounce':return{f:[['snow-pounce-01',800],['snow-pounce-02',600],['snow-pounce-03',1600],['snow-pounce-04',1700],['standing']]};
+    case 'shy':return ONE(D?'shy-blush':'happy');
+    case 'bored':return ONE(D?'bored-stretch':'stretch-yawn-03');
+    case 'ponder':return ONE(D?'nose-pick':'idle-gaze');
+    default:return ONE(m)}}  /* angry sad full happy sleep hungry: same file name */
 const foxWrap=g({transform:'translate(178,688) scale(1.12)',id:'foxWrapG'},svg);
-const fox=g({id:'fox',class:'m-idle'},foxWrap);fox.innerHTML=FOX;
+const fox=g({id:'fox',class:'m-idle'},foxWrap);
+const foxPos=g({},fox),foxB=g({class:'breath'},foxPos);
+const foxImg=el('image',{width:512,height:512},foxB);
+const hatImg=el('image',{width:512,height:512},foxB);
+const headPt=el('circle',{r:1,fill:'transparent'},foxB);
+const zzz=g({class:'zzz',fill:'#8f86a8','font-size':34,'font-weight':600},foxB);for(const t of['z','z','Z'])el('text',{},zzz).textContent=t;
+const foxHit=el('rect',{fill:'transparent',style:'pointer-events:all'},fox);
+let curForm=null,anim={t:0,i:0,seq:null,mood:null};
+function form(){return ST.form==='doll'?'doll':'fox'}
+const loaded=new Set();
+function preload(f){if(loaded.has(f))return;loaded.add(f);const names=new Set();for(const m of['idle','daze','lie','peckish','eat','stretch','pounce','shy','bored','ponder','angry','sad','full','happy','sleep','hungry'])for(const x of frames(f,m).f)names.add(x[0]);names.add('hat');for(const n of names){const i=new Image();i.src=FOXDIR+f+'/'+n+'.png'}}
+function showFrame(name){const f=form(),F=FORMS[f];
+  foxImg.setAttribute('href',FOXDIR+f+'/'+name+'.png');
+  const o=HAT[f][name],showHat=ST.accessory==='hat'&&o;
+  hatImg.setAttribute('href',FOXDIR+f+'/hat.png');hatImg.style.display=showHat?'':'none';
+  if(o)hatImg.setAttribute('x',o[0]),hatImg.setAttribute('y',o[1]);
+  const p=o||[0,0];headPt.setAttribute('cx',F.head[0]+p[0]);headPt.setAttribute('cy',F.head[1]+p[1]);
+  zzz.setAttribute('transform','translate('+(F.head[0]+p[0]+30)+','+(F.head[1]+p[1]-10)+')')}
+function playMood(m){const f=form();
+  if(curForm!==f){curForm=f;preload(f);const F=FORMS[f];foxPos.setAttribute('transform','scale('+F.s+') translate(-256,-466)');
+    foxHit.setAttribute('x',-256*F.s*.8);foxHit.setAttribute('width',512*F.s*.8);foxHit.setAttribute('y',-430*F.s);foxHit.setAttribute('height',440*F.s)}
+  clearTimeout(anim.t);anim={t:0,i:0,seq:frames(f,m),mood:m};
+  bowl.style.display=(m==='eat'||m==='peckish')?'none':'';
+  step()}
+function step(){const a=anim,fr=a.seq.f[a.i];showFrame(fr[0]);
+  if(fr[1]){a.t=setTimeout(()=>{a.i=a.i+1<a.seq.f.length?a.i+1:(a.seq.loop?0:a.i);step()},fr[1])}}
+function applyAccessory(){if(!anim.seq)return;if(curForm!==form())playMood(S.mood);else showFrame(anim.seq.f[anim.i][0])}
 el('ellipse',{cx:178,cy:690,rx:58,ry:7,fill:'#7d6f66',opacity:.12},svg);
 svg.insertBefore(svg.lastChild,foxWrap);
 
@@ -492,12 +389,12 @@ const FX=(()=>{const c=$('#fx'),x=c.getContext('2d');let W=0,H=0,dpr=1,cur='',P=
   requestAnimationFrame(frame);return{mode}})();
 
 /* ---------- fox brain ---------- */
-const LINES={idle:['嗯？','今天也在这里～','（歪头）'],angry:['哼！','不理你了！','生气了！'],sad:['呜……','委屈巴巴……','没人陪我……'],full:['好饱～','嗝。','肚子圆圆的'],daze:['……','云好软','（在想事情）'],happy:['嘿嘿～','开心！','喜欢你'],lie:['呼……','（打了个小盹）'],sleep:['呼……','zzz……'],stretch:['嗯——','伸～懒～腰'],hungry:['饿……','肚子咕咕叫','呜……碗是空的'],peckish:['（盯着碗）','碗空空的…','有点饿了'],eat:['吧唧吧唧','好吃！']};
+const LINES={idle:['嗯？','今天也在这里～','（歪头）'],angry:['哼！','不理你了！','生气了！'],sad:['呜……','委屈巴巴……','没人陪我……'],full:['好饱～','嗝。','肚子圆圆的'],daze:['……','云好软','（在想事情）'],happy:['嘿嘿～','开心！','喜欢你'],lie:['呼……','（打了个小盹）'],sleep:['呼……','zzz……'],stretch:['嗯——','伸～懒～腰'],hungry:['饿……','肚子咕咕叫','呜……碗是空的'],peckish:['（盯着碗）','碗空空的…','有点饿了'],eat:['吧唧吧唧','好吃！'],pounce:['雪！','（踩踩）','嘿——！'],shy:['（脸红）','……嗯','别看啦'],bored:['好无聊～','（伸胳膊）'],ponder:['（若有所思）','嗯……']};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 let bubbleT=0;
 function say(t,ms=2600){const b=$('#bubble');b.textContent=t;placeBubble();b.classList.add('on');clearTimeout(bubbleT);bubbleT=setTimeout(()=>b.classList.remove('on'),ms)}
-function placeBubble(){const st=$('#stage').getBoundingClientRect(),r=fox.querySelector('.pose:not([style*="none"])')?fox.getBoundingClientRect():fox.getBoundingClientRect();const hb=[...fox.querySelectorAll('.headw')].map(e=>e.getBoundingClientRect()).find(r=>r.width>0)||r;const b=$('#bubble');b.style.left=(hb.left+hb.width/2-st.left)+'px';b.style.top=(hb.top-st.top-10)+'px'}
-function setMood(m){S.mood=m;fox.setAttribute('class','m-'+m)}
+function placeBubble(){const st=$('#stage').getBoundingClientRect(),hb=headPt.getBoundingClientRect(),b=$('#bubble');b.style.left=(hb.left-st.left)+'px';b.style.top=(hb.top-st.top-(hatImg.style.display==='none'?14:44))+'px'}
+function setMood(m){if(S.mood===m&&anim.mood===m&&curForm===form())return;S.mood=m;fox.setAttribute('class','m-'+m);playMood(m)}
 function hungerLevel(){const a=Date.now()-(+ST.fedAt||0);return a>14*3600e3?2:a>6*3600e3?1:0}
 function hungry(){return hungerLevel()>0}
 function brain(){
@@ -507,10 +404,12 @@ function brain(){
   if(now<S.moodUntil)return;
   const hl=hungerLevel();
   if(hl===2){if(S.mood!=='hungry'){setMood('hungry');say(pick(LINES.hungry))}return}
-  if(S.mood==='hungry'||S.mood==='stretch'||S.mood==='eat'||S.mood==='sleep'||now>S.nextAuto){
+  if(S.mood==='hungry'||S.mood==='stretch'||S.mood==='pounce'||S.mood==='eat'||S.mood==='sleep'||now>S.nextAuto){
     const r=Math.random();let m=r<.5?'idle':r<.68?'daze':r<.8?'stretch':r<.92?'lie':'happy';
+    if(m==='idle'&&form()==='doll'&&Math.random()<.35)m=Math.random()<.5?'bored':'ponder';
+    if(S.snow>.3&&hl===0&&S.mood!=='pounce'&&Math.random()<.3)m='pounce';
     if(hl===1&&Math.random()<.6)m='peckish';
-    setMood(m);S.nextAuto=now+(m==='stretch'?5000:45000+Math.random()*45000);
+    setMood(m);S.nextAuto=now+(m==='stretch'?5000:m==='pounce'?7000:45000+Math.random()*45000);
     if(m!=='idle'&&Math.random()<.5)say(pick(LINES[m]));
     else if(m==='idle'&&hungry()&&Math.random()<.6)say(pick(LINES.peckish))}
 }
@@ -537,13 +436,13 @@ $$('[data-food]').forEach(b=>b.onclick=()=>{menu.classList.remove('on');S.forceM
 function pat(){writeState('pet',{pets:(+ST.pets||0)+1,petAt:Date.now()})}
 $$('[data-pat]').forEach(b=>b.onclick=()=>{menu.classList.remove('on');pat();S.forceMood=null;
   if(S.mood==='hungry'){say('……还是饿（蹭蹭你的手）');return}
-  setMood('happy');S.moodUntil=Date.now()+6000;say(pick(['嘿嘿～','（眯起眼睛）','再摸一下嘛']))});
+  const pm=form()==='doll'?'shy':'happy';setMood(pm);S.moodUntil=Date.now()+6000;say(pick(pm==='shy'?['（脸红）','……嘿嘿','再摸一下嘛']:['嘿嘿～','（眯起眼睛）','再摸一下嘛']))});
 $$('[data-night]').forEach(b=>b.onclick=()=>{menu.classList.remove('on');
   if(b.dataset.night==='pat'){pat();say('嗯……（翻了个身）');return}
   S.awakeUntil=Date.now()+180000;setMood('stretch');S.moodUntil=Date.now()+5000;say('……嗯？天亮了吗')});
 $('#gear').onclick=e=>{e.stopPropagation();menu.classList.remove('on');settings.classList.toggle('on');syncOpts()};
-function syncOpts(){$$('#settings .row').forEach(r=>r.querySelectorAll('.opt').forEach(o=>o.classList.toggle('on',o.dataset.v===(r.dataset.k==='accessory'?(ST.accessory||'none'):S.ov[r.dataset.k]))))}
-$$('#settings .opt').forEach(o=>o.onclick=e=>{e.stopPropagation();const k=o.parentElement.dataset.k;if(k==='accessory'){ST.accessory=o.dataset.v;store.set('accessory',o.dataset.v);applyAccessory();syncOpts();return}S.ov[k]=o.dataset.v;syncOpts();S.moodUntil=0;S.nextAuto=0;updateScene();brain()});
+function syncOpts(){$$('#settings .row').forEach(r=>r.querySelectorAll('.opt').forEach(o=>o.classList.toggle('on',o.dataset.v===(r.dataset.k==='accessory'?(ST.accessory||'none'):r.dataset.k==='form'?form():S.ov[r.dataset.k]))))}
+$$('#settings .opt').forEach(o=>o.onclick=e=>{e.stopPropagation();const k=o.parentElement.dataset.k;if(k==='accessory'||k==='form'){ST[k]=o.dataset.v;store.set(k,o.dataset.v);applyAccessory();syncOpts();return}S.ov[k]=o.dataset.v;syncOpts();S.moodUntil=0;S.nextAuto=0;updateScene();brain()});
 
 /* ---------- go ---------- */
 buildSeason(seasonNow());
