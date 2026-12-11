@@ -35,6 +35,7 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .note{font-size:11px;color:var(--mute);line-height:1.6;margin:0}
 
 /* ---------- fox (picture sprites, two forms) ---------- */
+#fox image{image-rendering:pixelated}
 #fox .breath{transform-box:fill-box;transform-origin:50% 100%;animation:breath 3.2s ease-in-out infinite}
 #fox.m-sleep .breath,#fox.m-lie .breath{animation-duration:4.6s}
 #fox.m-eat .breath,#fox.m-stretch .breath,#fox.m-pounce .breath{animation:none}
@@ -223,10 +224,10 @@ el('path',{d:'M-18,0 Q-16,13 0,14 Q16,13 18,0 Q0,6 -18,0Z',fill:'#f8f0ea',stroke
 
 /* fox: picture sprites drawn by 诺亚, two forms (狐狸 / 狐狸姑娘). 512px canvas, feet at y=466. */
 const FOXDIR='lib/fox/';
-const FORMS={fox:{s:.355,head:[335,160]},doll:{s:.42,head:[270,115]}};
-const HAT={"fox":{"angry":[26,90],"doze":[35,140],"eating-01":[47,14],"eating-02":[30,58],"eating-03":[13,16],"full":[-11,-14],"happy":[-21,-28],"hungry":[14,136],"idle-gaze":[7,-2],"sad":[-6,-14],"sleep":[3,134],"snow-pounce-01":[-25,8],"snow-pounce-02":[10,24],"snow-pounce-03":null,"snow-pounce-04":[-17,26],"standing":[-1,0],"stretch-yawn-01":[17,38],"stretch-yawn-02":[-5,96],"stretch-yawn-03":[15,46],"watch-bowl":[54,20]},"doll":{"angry":[-2,0],"bored-stretch":[-16,-8],"doze":[8,90],"eating-01":[4,78],"eating-02":[6,74],"eating-03":[4,76],"full":[-4,82],"happy":[0,0],"hungry":[-34,180],"idle-gaze":[0,0],"nose-pick":[-2,0],"sad":[0,78],"shy-blush":[-6,2],"sleep":[-18,152],"snow-pounce-01":[-10,0],"snow-pounce-02":[-26,6],"snow-pounce-03":null,"snow-pounce-04":[0,6],"standing":[0,0],"stretch-yawn-01":[2,-8],"stretch-yawn-02":[2,-8],"stretch-yawn-03":[0,-8],"watch-bowl":[2,72]}};
+const FORMS={fox:{s:.37,head:[312,172]},doll:{s:.42,head:[270,115]}};
+const HAT={"fox":{"angry":[44,90],"bored-stretch":[32,110],"doze":[28,144],"eating-01":[52,38],"eating-02":[58,84],"eating-03":[30,38],"full":[-28,30],"happy":[-28,12],"hungry":[20,170],"idle-gaze":[0,-2],"nose-pick":[-18,6],"sad":[8,12],"shy-blush":[-6,30],"sleep":[-20,138],"snow-pounce-01":[-18,4],"snow-pounce-02":[28,10],"snow-pounce-03":null,"snow-pounce-04":[-16,16],"standing":[0,0],"stretch-yawn-01":[-8,68],"stretch-yawn-02":[-24,116],"stretch-yawn-03":[-10,68],"watch-bowl":[20,12]},"doll":{"angry":[-2,0],"bored-stretch":[-16,-8],"doze":[8,90],"eating-01":[4,78],"eating-02":[6,74],"eating-03":[4,76],"full":[-4,82],"happy":[0,0],"hungry":[-34,180],"idle-gaze":[0,0],"nose-pick":[-2,0],"sad":[0,78],"shy-blush":[-6,2],"sleep":[-18,152],"snow-pounce-01":[-10,0],"snow-pounce-02":[-26,6],"snow-pounce-03":null,"snow-pounce-04":[0,6],"standing":[0,0],"stretch-yawn-01":[2,-8],"stretch-yawn-02":[2,-8],"stretch-yawn-03":[0,-8],"watch-bowl":[2,72]}};
 const ONE=n=>({f:[[n]]});
-function frames(form,m){const D=form==='doll';
+function frames(form,m){
   switch(m){
     case 'idle':return ONE('standing');
     case 'daze':return ONE('idle-gaze');
@@ -235,9 +236,9 @@ function frames(form,m){const D=form==='doll';
     case 'eat':return{loop:1,f:[['eating-01',450],['eating-02',450],['eating-03',450]]};
     case 'stretch':return{f:[['stretch-yawn-01',900],['stretch-yawn-02',2300],['stretch-yawn-03']]};
     case 'pounce':return{f:[['snow-pounce-01',800],['snow-pounce-02',600],['snow-pounce-03',1600],['snow-pounce-04',1700],['standing']]};
-    case 'shy':return ONE(D?'shy-blush':'happy');
-    case 'bored':return ONE(D?'bored-stretch':'stretch-yawn-03');
-    case 'ponder':return ONE(D?'nose-pick':'idle-gaze');
+    case 'shy':return ONE('shy-blush');
+    case 'bored':return ONE('bored-stretch');
+    case 'ponder':return ONE('nose-pick');
     default:return ONE(m)}}  /* angry sad full happy sleep hungry: same file name */
 const foxWrap=g({transform:'translate(178,688) scale(1.12)',id:'foxWrapG'},svg);
 const fox=g({id:'fox',class:'m-idle'},foxWrap);
@@ -393,7 +394,7 @@ const LINES={idle:['嗯？','今天也在这里～','（歪头）'],angry:['哼�
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 let bubbleT=0;
 function say(t,ms=2600){const b=$('#bubble');b.textContent=t;placeBubble();b.classList.add('on');clearTimeout(bubbleT);bubbleT=setTimeout(()=>b.classList.remove('on'),ms)}
-function placeBubble(){const st=$('#stage').getBoundingClientRect(),hb=headPt.getBoundingClientRect(),b=$('#bubble');b.style.left=(hb.left-st.left)+'px';b.style.top=(hb.top-st.top-(hatImg.style.display==='none'?14:44))+'px'}
+function placeBubble(){const st=$('#stage').getBoundingClientRect(),hb=headPt.getBoundingClientRect(),b=$('#bubble');b.style.left=(hb.left-st.left)+'px';b.style.top=(hb.top-st.top-(hatImg.style.display==='none'?14:52))+'px'}
 function setMood(m){if(S.mood===m&&anim.mood===m&&curForm===form())return;S.mood=m;fox.setAttribute('class','m-'+m);playMood(m)}
 function hungerLevel(){const a=Date.now()-(+ST.fedAt||0);return a>14*3600e3?2:a>6*3600e3?1:0}
 function hungry(){return hungerLevel()>0}
@@ -406,7 +407,7 @@ function brain(){
   if(hl===2){if(S.mood!=='hungry'){setMood('hungry');say(pick(LINES.hungry))}return}
   if(S.mood==='hungry'||S.mood==='stretch'||S.mood==='pounce'||S.mood==='eat'||S.mood==='sleep'||now>S.nextAuto){
     const r=Math.random();let m=r<.5?'idle':r<.68?'daze':r<.8?'stretch':r<.92?'lie':'happy';
-    if(m==='idle'&&form()==='doll'&&Math.random()<.35)m=Math.random()<.5?'bored':'ponder';
+    if(m==='idle'&&Math.random()<.35)m=Math.random()<.5?'bored':'ponder';
     if(S.snow>.3&&hl===0&&S.mood!=='pounce'&&Math.random()<.3)m='pounce';
     if(hl===1&&Math.random()<.6)m='peckish';
     setMood(m);S.nextAuto=now+(m==='stretch'?5000:m==='pounce'?7000:45000+Math.random()*45000);
@@ -436,7 +437,7 @@ $$('[data-food]').forEach(b=>b.onclick=()=>{menu.classList.remove('on');S.forceM
 function pat(){writeState('pet',{pets:(+ST.pets||0)+1,petAt:Date.now()})}
 $$('[data-pat]').forEach(b=>b.onclick=()=>{menu.classList.remove('on');pat();S.forceMood=null;
   if(S.mood==='hungry'){say('……还是饿（蹭蹭你的手）');return}
-  const pm=form()==='doll'?'shy':'happy';setMood(pm);S.moodUntil=Date.now()+6000;say(pick(pm==='shy'?['（脸红）','……嘿嘿','再摸一下嘛']:['嘿嘿～','（眯起眼睛）','再摸一下嘛']))});
+  const pm='shy';setMood(pm);S.moodUntil=Date.now()+6000;say(pick(pm==='shy'?['（脸红）','……嘿嘿','再摸一下嘛']:['嘿嘿～','（眯起眼睛）','再摸一下嘛']))});
 $$('[data-night]').forEach(b=>b.onclick=()=>{menu.classList.remove('on');
   if(b.dataset.night==='pat'){pat();say('嗯……（翻了个身）');return}
   S.awakeUntil=Date.now()+180000;setMood('stretch');S.moodUntil=Date.now()+5000;say('……嗯？天亮了吗')});
