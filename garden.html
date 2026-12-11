@@ -16,6 +16,7 @@ canvas.pxl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
 canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated}
 #hud{position:absolute;left:16px;top:calc(env(safe-area-inset-top) + 12px);font-size:12px;letter-spacing:.06em;padding:6px 11px;border-radius:12px;background:rgba(255,255,255,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 #gear{position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 9px);width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-size:15px;color:var(--ink)}
+#morph{position:absolute;right:58px;top:calc(env(safe-area-inset-top) + 9px);height:34px;padding:0 12px;border-radius:17px;border:0;background:rgba(255,255,255,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-size:13px;color:var(--ink);font-family:inherit}
 #bubble{position:absolute;padding:8px 14px;background:#fffdfb;border-radius:16px;font-size:14px;box-shadow:0 4px 14px rgba(90,70,60,.13);transform:translate(-50%,-100%);opacity:0;transition:opacity .4s;pointer-events:none;white-space:nowrap}
 #bubble.on{opacity:1}
 #bubble:after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-top-color:#fffdfb;border-bottom:0}
@@ -37,6 +38,8 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;i
 
 /* ---------- fox (picture sprites, two forms) ---------- */
 #fox image{image-rendering:pixelated}
+#fox.poof>g{animation:poof .45s ease-out}
+@keyframes poof{0%{opacity:.2;filter:brightness(2.2)}100%{opacity:1;filter:none}}
 #fox .breath{transform-box:fill-box;transform-origin:50% 100%;animation:breath 3.2s ease-in-out infinite}
 #fox.m-sleep .breath,#fox.m-lie .breath{animation-duration:4.6s}
 #fox.m-eat .breath,#fox.m-stretch .breath,#fox.m-pounce .breath{animation:none}
@@ -62,6 +65,7 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;i
   <canvas id="fx"></canvas>
   <div id="hud">…</div>
   <button id="gear" aria-label="设置">⚙︎</button>
+  <button id="morph" aria-label="变身">✨ 变身</button>
   <div id="bubble"></div>
 
   <div class="sheet" id="menu">
@@ -443,6 +447,10 @@ $$('[data-pat]').forEach(b=>b.onclick=()=>{menu.classList.remove('on');pat();S.f
 $$('[data-night]').forEach(b=>b.onclick=()=>{menu.classList.remove('on');
   if(b.dataset.night==='pat'){pat();say('嗯……（翻了个身）');return}
   S.awakeUntil=Date.now()+180000;setMood('stretch');S.moodUntil=Date.now()+5000;say('……嗯？天亮了吗')});
+$('#morph').onclick=e=>{e.stopPropagation();menu.classList.remove('on');settings.classList.remove('on');
+  const to=form()==='doll'?'fox':'doll';ST.form=to;store.set('form',to);applyAccessory();syncOpts();
+  fox.classList.remove('poof');void fox.getBBox();fox.classList.add('poof');setTimeout(()=>fox.classList.remove('poof'),500);
+  if(S.mood!=='sleep')say(to==='doll'?'变——！':'嘭！变回来了')};
 $('#gear').onclick=e=>{e.stopPropagation();menu.classList.remove('on');settings.classList.toggle('on');syncOpts()};
 function syncOpts(){$$('#settings .row').forEach(r=>r.querySelectorAll('.opt').forEach(o=>o.classList.toggle('on',o.dataset.v===(r.dataset.k==='accessory'?(ST.accessory||'none'):r.dataset.k==='form'?form():S.ov[r.dataset.k]))))}
 $$('#settings .opt').forEach(o=>o.onclick=e=>{e.stopPropagation();const k=o.parentElement.dataset.k;if(k==='accessory'||k==='form'){ST[k]=o.dataset.v;store.set(k,o.dataset.v);applyAccessory();syncOpts();return}S.ov[k]=o.dataset.v;syncOpts();S.moodUntil=0;S.nextAuto=0;updateScene();brain()});
@@ -450,12 +458,13 @@ $$('#settings .opt').forEach(o=>o.onclick=e=>{e.stopPropagation();const k=o.pare
 /* ---------- pixel look for the scenery (the fox is already pixel art) ----------
    The scenery is still drawn as SVG (hidden), and a few times a second it is rendered small
    (one canvas pixel = PX viewBox units) into two canvases that the browser scales up without smoothing.
-   bgc = everything behind the fox; fgc = flower bed + snow in front of her + light/fog tints. */
-const bgc=document.createElement('canvas'),fgc=document.createElement('canvas');
-bgc.className=fgc.className='pxl';svg.before(bgc);svg.after(fgc);
+   bgc = everything behind the fox; fgc = flower bed in front of her; ovc = light / fog / night tints (no outline, no recolour). */
+const bgc=document.createElement('canvas'),fgc=document.createElement('canvas'),ovc=document.createElement('canvas');
+bgc.className=fgc.className=ovc.className='pxl';svg.before(bgc);svg.after(fgc);fgc.after(ovc);
 {const kids=[...svg.children],fi=kids.indexOf(foxWrap);
  kids.slice(1,fi).forEach(k=>k.dataset.l='bg');
- kids.slice(fi+1).forEach(k=>k.dataset.l='fg');}
+ const OV=[fog,grayL,warmL,tintL,lampGlow,lampCore];
+ kids.slice(fi+1).forEach(k=>k.dataset.l=k===snowCover?'bg':OV.includes(k)?'ov':'fg');}  /* snow on the ground lies under her, not over her */
 const pxStyle=document.createElement('style');pxStyle.textContent='#scene [data-l]{visibility:hidden}';document.head.appendChild(pxStyle);
 const XS=new XMLSerializer();let pxBusy=false;
 function pxRender(){if(pxBusy||document.hidden)return;
@@ -463,14 +472,25 @@ function pxRender(){if(pxBusy||document.hidden)return;
   const sc=Math.max(st.width/400,st.height/800),w=Math.max(1,Math.round(st.width/(PX*sc))),h=Math.max(1,Math.round(st.height/(PX*sc)));
   const cl=svg.cloneNode(true);cl.removeAttribute('id');cl.setAttribute('xmlns',NS);cl.setAttribute('width',w*2);cl.setAttribute('height',h*2);
   cl.querySelector('#foxWrapG').remove();
+  /* richer, darker palette so the scenery sits with 诺亚's fox */
+  cl.querySelector('defs').insertAdjacentHTML('beforeend','<filter id="pxc" filterUnits="userSpaceOnUse" x="-200" y="-400" width="800" height="1300" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="1.3"/><feComponentTransfer><feFuncR type="linear" slope="1.14" intercept="-.12"/><feFuncG type="linear" slope="1.14" intercept="-.14"/><feFuncB type="linear" slope="1.12" intercept="-.14"/></feComponentTransfer></filter>');
+  cl.querySelectorAll('[data-l=bg],[data-l=fg]').forEach(e=>e.setAttribute('filter','url(#pxc)'));
   /* bake the running CSS animations (twinkling stars, drifting clouds) into the copy */
   const ls=svg.querySelectorAll('.star,.drift'),cs=cl.querySelectorAll('.star,.drift');
   ls.forEach((e,k)=>{const c=getComputedStyle(e);cs[k].setAttribute('style','opacity:'+c.opacity+(e.classList.contains('drift')?';transform:'+c.transform:''))});
-  const jobs=[['bg',bgc],['fg',fgc]];pxBusy=true;let left=jobs.length;
+  const jobs=[['bg',bgc],['fg',fgc],['ov',ovc]];pxBusy=true;let left=jobs.length;
   for(const[l,cv]of jobs){const c2=cl.cloneNode(true);c2.querySelectorAll('[data-l]').forEach(e=>{if(e.dataset.l!==l)e.remove()});
     const img=new Image();img.onload=img.onerror=()=>{if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
-      const x=cv.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,w,h);try{x.drawImage(img,0,0,w,h)}catch(e){}if(--left===0)pxBusy=false};
+      const x=cv.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,w,h);try{x.drawImage(img,0,0,w,h);if(l!=='ov')pxOutline(x,w,h)}catch(e){}if(--left===0)pxBusy=false};
     img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(XS.serializeToString(c2))}}
+/* 1-pixel dark outline on the darker side of every clear edge, like hand-made pixel art.
+   (Some browsers refuse to read back an SVG drawn into a canvas; then the scenery simply has no outline.) */
+function pxOutline(x,w,h){const d=x.getImageData(0,0,w,h),p=d.data,o=new Uint8ClampedArray(p),L=new Float32Array(w*h);
+  for(let i=0;i<w*h;i++)L[i]=p[i*4+3]<128?-1:(p[i*4]*.3+p[i*4+1]*.59+p[i*4+2]*.11)/255;
+  for(let y=0;y<h;y++)for(let x0=0;x0<w;x0++){const i=y*w+x0;if(L[i]<0)continue;let edge=false;
+    for(const j of[x0>0?i-1:-1,x0<w-1?i+1:-1,y>0?i-w:-1,y<h-1?i+w:-1]){if(j<0)continue;if(L[j]<0||L[j]-L[i]>.16){edge=true;break}}
+    if(edge){const k=i*4;o[k]=p[k]*.55;o[k+1]=p[k+1]*.5;o[k+2]=p[k+2]*.55}}
+  d.data.set(o);x.putImageData(d,0,0)}
 setInterval(pxRender,250);addEventListener('resize',pxRender);
 
 /* ---------- go ---------- */
