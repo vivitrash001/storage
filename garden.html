@@ -145,7 +145,7 @@ const S={ov:{weather:q.get('w')||'auto',time:q.get('t')||'auto',season:q.get('s'
 /* always California time, whatever timezone the phone is in */
 const LAF=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',hourCycle:'h23'});
 function la(){const o={};for(const p of LAF.formatToParts(new Date()))o[p.type]=+p.value;return{y:o.year,m:o.month,d:o.day,h:o.hour%24,mi:o.minute}}
-function hourNow(){if(S.ov.time!=='auto')return{dawn:6.4,day:12,dusk:18.4,night:23.6}[S.ov.time];const t=la();return t.h+t.mi/60}
+function hourNow(){if(S.ov.time!=='auto')return{dawn:6.4,day:12,dusk:18.4,night:0.5}[S.ov.time];const t=la();return t.h+t.mi/60}
 function seasonNow(){if(S.ov.season!=='auto')return S.ov.season;const m=la().m;return m>=3&&m<=5?'spring':m>=6&&m<=8?'summer':m>=9&&m<=11?'autumn':'winter'}
 function weatherNow(){
   if(S.ov.weather!=='auto')return S.ov.weather;
@@ -163,7 +163,7 @@ async function fetchWeather(){
 }
 const SEASON_CN={spring:'春',summer:'夏',autumn:'秋',winter:'冬'},WEATHER_CN={clear:'晴',cloudy:'阴',rain:'小雨',snow:'下雪',fog:'起雾'};
 function timeCN(h){return h<5?'夜里':h<8?'清晨':h<11?'上午':h<13?'中午':h<17?'下午':h<19.5?'黄昏':'夜里'}
-function isNight(h){return h>=23||h<7}
+function isNight(h){return h<7}
 
 /* ---------- build scene ---------- */
 const defs=el('defs',{},svg);
