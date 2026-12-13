@@ -38,15 +38,20 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;i
 
 /* ---------- side menu around the fox ---------- */
 .ring{position:absolute;inset:0;pointer-events:none;z-index:4}
-.ring .col,#colB{position:absolute;display:grid;gap:6px;opacity:0;transform:scale(.5);transition:opacity .22s,transform .32s cubic-bezier(.2,.8,.2,1);pointer-events:none}
-#colL{transform-origin:100% 50%}#colR{transform-origin:0 50%}#colB{transform-origin:50% 0;justify-items:center}
-.ring.on .col,.ring.on #colB{opacity:1;transform:none;pointer-events:auto}
-.ring.asleep .col{display:none}
-.col.two{grid-template-columns:auto auto;column-gap:4px}
-.rb{border:0;background:none;padding:0;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;-webkit-tap-highlight-color:transparent}
-.rb i{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:20px;box-shadow:0 3px 10px rgba(50,35,40,.22);transition:transform .15s}
-.rb:active i{transform:scale(.88)}
-.rb span{font-size:10.5px;line-height:1.5;padding:0 6px;border-radius:8px;background:rgba(255,252,249,.88);color:var(--ink);white-space:nowrap}
+#colB{position:absolute;display:grid;gap:6px;justify-items:center;opacity:0;transform:scale(.5);transform-origin:50% 0;transition:opacity .22s,transform .32s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.ring.on #colB{opacity:1;transform:none;pointer-events:auto}
+.panel{position:absolute;right:10px;top:50%;width:84px;height:340px;margin-top:-170px;background:rgba(255,252,249,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-radius:22px;padding:8px 8px 0;box-sizing:border-box;box-shadow:0 6px 20px rgba(50,35,40,.15);display:flex;flex-direction:column;opacity:0;transform:translateX(30px);transition:opacity .22s,transform .32s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.ring.on .panel{opacity:1;transform:none;pointer-events:auto}
+.ring.asleep .panel{display:none}
+.seg{display:flex;background:rgba(255,252,249,.7);border-radius:12px;padding:2px;margin-bottom:8px;flex:none}
+.seg button{flex:1;border:0;background:none;font-size:11px;padding:5px 0;border-radius:10px;color:var(--mute);font-family:inherit}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(50,35,40,.12)}
+.scr{flex:1;overflow-y:auto;padding-bottom:10px;-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(#000 calc(100% - 18px),transparent);mask-image:linear-gradient(#000 calc(100% - 18px),transparent)}
+.panel .col{display:grid;gap:7px}.panel .col[hidden]{display:none}
+.rb{width:100%;border:0;border-radius:14px;padding:7px 0 6px;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--ink);-webkit-tap-highlight-color:transparent;transition:transform .15s}
+.rb:active{transform:scale(.92)}
+.rb i{font-style:normal;font-size:20px;line-height:1.2}
+.rb span{font-size:11px}
 .pills{display:flex;gap:8px}
 .pill{border:0;border-radius:18px;padding:7px 14px;font-size:13px;font-family:inherit;color:var(--ink);background:#efeaf6;box-shadow:0 3px 10px rgba(50,35,40,.2)}
 .ring .pill.night,.ring.asleep .pill.day{display:none}.ring.asleep .pill.night{display:inline-block}
@@ -86,8 +91,7 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;i
   <div id="bubble"></div>
 
   <div class="ring" id="menu">
-    <div class="col" id="colL"><button class="rb" data-food="🐟"><i style="background:#f8e3dc">🐟</i><span>小鱼干</span></button><button class="rb" data-food="🍓"><i style="background:#f6e0e6">🍓</i><span>莓果</span></button><button class="rb" data-food="🍙"><i style="background:#efe9dc">🍙</i><span>饭团</span></button><button class="rb" data-food="🍠"><i style="background:#f3e5d3">🍠</i><span>烤红薯</span></button><button class="rb" data-food="🥛"><i style="background:#e7ecf3">🥛</i><span>牛奶</span></button><button class="rb" data-food="🍪"><i style="background:#f1e6dc">🍪</i><span>小饼干</span></button></div>
-    <div class="col two" id="colR"><button class="rb" data-mood="happy"><i style="background:#f7e2e8">🌸</i><span>开心</span></button><button class="rb" data-mood="shy"><i style="background:#f8e0e2">😳</i><span>害羞</span></button><button class="rb" data-mood="angry"><i style="background:#f6dcd6">💢</i><span>生气</span></button><button class="rb" data-mood="sad"><i style="background:#dfe6f3">🥺</i><span>委屈</span></button><button class="rb" data-mood="daze"><i style="background:#e8e4f1">☁️</i><span>发呆</span></button><button class="rb" data-mood="ponder"><i style="background:#efe6dc">👃</i><span>抠鼻子</span></button><button class="rb" data-mood="stretch"><i style="background:#f3ecd9">🌙</i><span>伸懒腰</span></button><button class="rb" data-mood="bored"><i style="background:#e9eee0">🥱</i><span>无聊</span></button><button class="rb" data-mood="lie"><i style="background:#e2ebe6">💤</i><span>趴着睡</span></button></div>
+    <div class="panel" id="panel"><div class="seg"><button class="on" data-seg="L">喂食</button><button data-seg="R">心情</button></div><div class="scr"><div class="col" id="colL"><button class="rb" data-food="🐟" style="background:#f8e3dc"><i>🐟</i><span>小鱼干</span></button><button class="rb" data-food="🍓" style="background:#f6e0e6"><i>🍓</i><span>莓果</span></button><button class="rb" data-food="🍙" style="background:#efe9dc"><i>🍙</i><span>饭团</span></button><button class="rb" data-food="🍠" style="background:#f3e5d3"><i>🍠</i><span>烤红薯</span></button><button class="rb" data-food="🥛" style="background:#e7ecf3"><i>🥛</i><span>牛奶</span></button><button class="rb" data-food="🍪" style="background:#f1e6dc"><i>🍪</i><span>小饼干</span></button></div><div class="col" id="colR" hidden><button class="rb" data-mood="happy" style="background:#f7e2e8"><i>🌸</i><span>开心</span></button><button class="rb" data-mood="shy" style="background:#f8e0e2"><i>😳</i><span>害羞</span></button><button class="rb" data-mood="angry" style="background:#f6dcd6"><i>💢</i><span>生气</span></button><button class="rb" data-mood="sad" style="background:#dfe6f3"><i>🥺</i><span>委屈</span></button><button class="rb" data-mood="daze" style="background:#e8e4f1"><i>☁️</i><span>发呆</span></button><button class="rb" data-mood="ponder" style="background:#efe6dc"><i>👃</i><span>抠鼻子</span></button><button class="rb" data-mood="stretch" style="background:#f3ecd9"><i>🌙</i><span>伸懒腰</span></button><button class="rb" data-mood="bored" style="background:#e9eee0"><i>🥱</i><span>无聊</span></button><button class="rb" data-mood="lie" style="background:#e2ebe6"><i>💤</i><span>趴着睡</span></button></div></div></div>
     <div id="colB"><div class="pills"><button class="pill day" data-pat="1">🤍 摸摸头</button><button class="pill night" data-night="pat">🤍 摸摸头</button><button class="pill night" data-night="wake">☀️ 叫醒一会儿</button></div><div id="foxInfo"></div></div>
   </div>
 
@@ -429,12 +433,10 @@ function renderInfo(){const a=[];if(ST.fedAt)a.push('上次吃饭：'+ago(ST.fed
 function openMenu(){settings.classList.remove('on');renderInfo();const asleep=S.mood==='sleep';menu.classList.toggle('asleep',asleep);
   if(asleep)say('呼……（睡得正香）');else{const hl=hungerLevel();say(hl===2?pick(LINES.hungry):hl===1?pick(LINES.peckish):pick(LINES.idle))}
   menu.classList.add('on');placeRing()}
-function placeRing(){const st=$('#stage').getBoundingClientRect(),r=foxHit.getBoundingClientRect(),W=st.width,H=st.height;
-  const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),L=$('#colL'),R=$('#colR'),B=$('#colB');
-  const x0=r.left-st.left,x1=r.right-st.left,y0=r.top-st.top,y1=r.bottom-st.top,cy=y0+(y1-y0)*.5,ov=-6;
-  L.style.left=cl(x0+ov-L.offsetWidth,8,W-L.offsetWidth-8)+'px';L.style.top=cl(cy-L.offsetHeight/2,56,H-L.offsetHeight-60)+'px';
-  R.style.left=cl(x1-ov,8,W-R.offsetWidth-8)+'px';R.style.top=cl(cy-R.offsetHeight/2,56,H-R.offsetHeight-60)+'px';
+function placeRing(){const st=$('#stage').getBoundingClientRect(),r=foxHit.getBoundingClientRect(),W=st.width,H=st.height,B=$('#colB');
+  const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),x0=r.left-st.left,x1=r.right-st.left,y1=r.bottom-st.top;
   B.style.left=cl((x0+x1)/2-B.offsetWidth/2,8,W-B.offsetWidth-8)+'px';B.style.top=cl(y1+4,56,H-B.offsetHeight-10)+'px'}
+$$('[data-seg]').forEach(b=>b.onclick=e=>{e.stopPropagation();$$('[data-seg]').forEach(x=>x.classList.toggle('on',x===b));$('#colL').hidden=b.dataset.seg!=='L';$('#colR').hidden=b.dataset.seg!=='R';$('.scr').scrollTop=0});
 addEventListener('resize',()=>{if(menu.classList.contains('on'))placeRing()});
 fox.addEventListener('click',e=>{e.stopPropagation();menu.classList.contains('on')?menu.classList.remove('on'):openMenu()});
 svg.addEventListener('click',()=>{menu.classList.remove('on');settings.classList.remove('on')});
