@@ -36,6 +36,23 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;i
 .opt.on{background:#e6c3b5}
 .note{font-size:11px;color:var(--mute);line-height:1.6;margin:0}
 
+/* ---------- side menu around the fox ---------- */
+.ring{position:absolute;inset:0;pointer-events:none;z-index:4}
+.ring .col,#colB{position:absolute;display:grid;gap:6px;opacity:0;transform:scale(.5);transition:opacity .22s,transform .32s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+#colL{transform-origin:100% 50%}#colR{transform-origin:0 50%}#colB{transform-origin:50% 0;justify-items:center}
+.ring.on .col,.ring.on #colB{opacity:1;transform:none;pointer-events:auto}
+.ring.asleep .col{display:none}
+.col.two{grid-template-columns:auto auto;column-gap:4px}
+.rb{border:0;background:none;padding:0;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;-webkit-tap-highlight-color:transparent}
+.rb i{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:20px;box-shadow:0 3px 10px rgba(50,35,40,.22);transition:transform .15s}
+.rb:active i{transform:scale(.88)}
+.rb span{font-size:10.5px;line-height:1.5;padding:0 6px;border-radius:8px;background:rgba(255,252,249,.88);color:var(--ink);white-space:nowrap}
+.pills{display:flex;gap:8px}
+.pill{border:0;border-radius:18px;padding:7px 14px;font-size:13px;font-family:inherit;color:var(--ink);background:#efeaf6;box-shadow:0 3px 10px rgba(50,35,40,.2)}
+.ring .pill.night,.ring.asleep .pill.day{display:none}.ring.asleep .pill.night{display:inline-block}
+#foxInfo{font-size:11px;line-height:1.5;color:var(--mute);background:rgba(255,252,249,.88);border-radius:10px;padding:2px 9px;text-align:center;max-width:280px}
+#foxInfo:empty{display:none}
+
 /* ---------- fox (picture sprites, two forms) ---------- */
 #fox image{image-rendering:pixelated}
 #fox.poof>g{animation:poof .45s ease-out}
@@ -68,30 +85,10 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;i
   <button id="morph" aria-label="变身">✨ 变身</button>
   <div id="bubble"></div>
 
-  <div class="sheet" id="menu">
-    <div id="foxInfo" class="note" style="margin:0 2px 8px"></div>
-    <div class="tabs"><button class="tab on" data-p="feed">喂食</button><button class="tab" data-p="mood">心情</button></div>
-    <div class="pane on" id="p-feed"><div class="grid">
-      <button class="chip" style="background:#f8e3dc" data-food="🐟"><i>🐟</i>小鱼干</button>
-      <button class="chip" style="background:#f6e0e6" data-food="🍓"><i>🍓</i>莓果</button>
-      <button class="chip" style="background:#efe9dc" data-food="🍙"><i>🍙</i>饭团</button>
-      <button class="chip" style="background:#f3e5d3" data-food="🍠"><i>🍠</i>烤红薯</button>
-      <button class="chip" style="background:#e7ecf3" data-food="🥛"><i>🥛</i>牛奶</button>
-      <button class="chip" style="background:#f1e6dc" data-food="🍪"><i>🍪</i>小饼干</button>
-      <button class="chip" style="background:#e5e3f0;grid-column:1/-1" data-pat="1"><i>🤍</i>摸摸头</button>
-    </div></div>
-    <div class="pane" id="p-mood"><div class="grid">
-      <button class="chip" style="background:#f6dcd6" data-mood="angry"><i>💢</i>生气</button>
-      <button class="chip" style="background:#dfe6f3" data-mood="sad"><i>🥺</i>委屈</button>
-      <button class="chip" style="background:#e8e4f1" data-mood="daze"><i>☁️</i>发呆</button>
-      <button class="chip" style="background:#f3ecd9" data-mood="stretch"><i>🌙</i>伸懒腰</button>
-      <button class="chip" style="background:#e2ebe6" data-mood="lie"><i>💤</i>趴着睡</button>
-      <button class="chip" style="background:#f7e2e8" data-mood="happy"><i>🌸</i>开心</button>
-    </div></div>
-    <div class="pane" id="p-night"><div class="grid" style="grid-template-columns:1fr 1fr">
-      <button class="chip" style="background:#e5e3f0" data-night="pat"><i>🤍</i>摸摸头</button>
-      <button class="chip" style="background:#f3ecd9" data-night="wake"><i>☀️</i>叫醒一会儿</button>
-    </div></div>
+  <div class="ring" id="menu">
+    <div class="col" id="colL"><button class="rb" data-food="🐟"><i style="background:#f8e3dc">🐟</i><span>小鱼干</span></button><button class="rb" data-food="🍓"><i style="background:#f6e0e6">🍓</i><span>莓果</span></button><button class="rb" data-food="🍙"><i style="background:#efe9dc">🍙</i><span>饭团</span></button><button class="rb" data-food="🍠"><i style="background:#f3e5d3">🍠</i><span>烤红薯</span></button><button class="rb" data-food="🥛"><i style="background:#e7ecf3">🥛</i><span>牛奶</span></button><button class="rb" data-food="🍪"><i style="background:#f1e6dc">🍪</i><span>小饼干</span></button></div>
+    <div class="col two" id="colR"><button class="rb" data-mood="happy"><i style="background:#f7e2e8">🌸</i><span>开心</span></button><button class="rb" data-mood="shy"><i style="background:#f8e0e2">😳</i><span>害羞</span></button><button class="rb" data-mood="angry"><i style="background:#f6dcd6">💢</i><span>生气</span></button><button class="rb" data-mood="sad"><i style="background:#dfe6f3">🥺</i><span>委屈</span></button><button class="rb" data-mood="daze"><i style="background:#e8e4f1">☁️</i><span>发呆</span></button><button class="rb" data-mood="ponder"><i style="background:#efe6dc">👃</i><span>抠鼻子</span></button><button class="rb" data-mood="stretch"><i style="background:#f3ecd9">🌙</i><span>伸懒腰</span></button><button class="rb" data-mood="bored"><i style="background:#e9eee0">🥱</i><span>无聊</span></button><button class="rb" data-mood="lie"><i style="background:#e2ebe6">💤</i><span>趴着睡</span></button></div>
+    <div id="colB"><div class="pills"><button class="pill day" data-pat="1">🤍 摸摸头</button><button class="pill night" data-night="pat">🤍 摸摸头</button><button class="pill night" data-night="wake">☀️ 叫醒一会儿</button></div><div id="foxInfo"></div></div>
   </div>
 
   <div class="sheet" id="settings">
@@ -429,12 +426,16 @@ function brainNow(){S.nextAuto=0;brain()}
 const menu=$('#menu'),settings=$('#settings');
 function ago(t){if(!t)return'';const m=Math.round((Date.now()-t)/60e3);return m<1?'刚刚':m<60?m+' 分钟前':m<1440?Math.round(m/60)+' 小时前':Math.round(m/1440)+' 天前'}
 function renderInfo(){const a=[];if(ST.fedAt)a.push('上次吃饭：'+ago(ST.fedAt)+(ST.food?' · '+ST.food:''));if(ST.note)a.push(ST.note);if(ST.pets)a.push('被摸了 '+ST.pets+' 次');$('#foxInfo').innerHTML=a.map(x=>String(x).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))).join('<br>');$('#foxInfo').style.display=a.length?'':'none'}
-function openMenu(){settings.classList.remove('on');renderInfo();const asleep=S.mood==='sleep';
-  $$('.tab').forEach(t=>t.parentElement.style.display=asleep?'none':'');
-  $$('#menu .pane').forEach(p=>p.classList.remove('on'));
-  if(asleep){$('#p-night').classList.add('on');say('呼……（睡得正香）')}
-  else{$('#p-'+($('.tab.on').dataset.p)).classList.add('on');const hl=hungerLevel();say(hl===2?pick(LINES.hungry):hl===1?pick(LINES.peckish):pick(LINES.idle))}
-  menu.classList.add('on')}
+function openMenu(){settings.classList.remove('on');renderInfo();const asleep=S.mood==='sleep';menu.classList.toggle('asleep',asleep);
+  if(asleep)say('呼……（睡得正香）');else{const hl=hungerLevel();say(hl===2?pick(LINES.hungry):hl===1?pick(LINES.peckish):pick(LINES.idle))}
+  menu.classList.add('on');placeRing()}
+function placeRing(){const st=$('#stage').getBoundingClientRect(),r=foxHit.getBoundingClientRect(),W=st.width,H=st.height;
+  const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),L=$('#colL'),R=$('#colR'),B=$('#colB');
+  const x0=r.left-st.left,x1=r.right-st.left,y0=r.top-st.top,y1=r.bottom-st.top,cy=y0+(y1-y0)*.5,ov=-6;
+  L.style.left=cl(x0+ov-L.offsetWidth,8,W-L.offsetWidth-8)+'px';L.style.top=cl(cy-L.offsetHeight/2,56,H-L.offsetHeight-60)+'px';
+  R.style.left=cl(x1-ov,8,W-R.offsetWidth-8)+'px';R.style.top=cl(cy-R.offsetHeight/2,56,H-R.offsetHeight-60)+'px';
+  B.style.left=cl((x0+x1)/2-B.offsetWidth/2,8,W-B.offsetWidth-8)+'px';B.style.top=cl(y1+4,56,H-B.offsetHeight-10)+'px'}
+addEventListener('resize',()=>{if(menu.classList.contains('on'))placeRing()});
 fox.addEventListener('click',e=>{e.stopPropagation();menu.classList.contains('on')?menu.classList.remove('on'):openMenu()});
 svg.addEventListener('click',()=>{menu.classList.remove('on');settings.classList.remove('on')});
 $$('.tab').forEach(t=>t.onclick=()=>{$$('.tab').forEach(x=>x.classList.toggle('on',x===t));$$('#menu .pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+t.dataset.p))});
