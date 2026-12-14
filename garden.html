@@ -75,6 +75,8 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;i
 @keyframes zz{0%{transform:translate(0,0);opacity:0}20%{opacity:.85}100%{transform:translate(40px,-70px);opacity:0}}
 
 /* scene bits */
+.bulb{transform-box:fill-box;transform-origin:center;animation:bl 1.8s ease-in-out infinite}
+@keyframes bl{50%{opacity:.35}}
 .star{transform-box:fill-box;transform-origin:center;animation:tw 3s ease-in-out infinite}
 @keyframes tw{50%{opacity:.25;transform:scale(.7)}}
 .drift{animation:drift linear infinite}
@@ -197,6 +199,23 @@ const canopyCircles=[[300,392,26],[328,370,32],[360,372,30],[384,394,24],[340,34
 const treeSnow=g({fill:'#fff',opacity:0},tree);
 [[288,394,9,3],[384,377,9,3],[336,343,7,2.5],[320,418,8,2.5],[358,404,8,2.5]].forEach(([cx,cy,rx,ry])=>el('ellipse',{cx,cy,rx,ry},treeSnow));
 
+/* Christmas: lights, baubles and a star on the bare tree (Dec 1 – Jan 6, or ?xmas=1 / ?xmas=0) */
+const XMAS=(()=>{if(q.get('xmas'))return q.get('xmas')==='1';const t=la();return t.m===12||(t.m===1&&t.d<=6)})();
+const xmas=g({},tree),XB=[];
+if(XMAS){
+  const wires=['M290,398 C310,424 350,420 382,382','M300,416 C320,440 352,436 372,404','M322,372 C330,392 352,392 362,374'];
+  const wireG=g({stroke:'#6b5a4c','stroke-width':.8,fill:'none',opacity:.8},xmas);
+  const paths=[...branches.querySelectorAll('path')].map(b=>b.getAttribute('d')).concat(wires);
+  wires.forEach(d=>el('path',{d},wireG));
+  const tmp=el('path',{},svg);const cols=['#ffd98a','#ffe9b8','#ffcf7a','#fff1c9'];let k=0;
+  paths.forEach(d=>{tmp.setAttribute('d',d);const L=tmp.getTotalLength();for(let t=4;t<L;t+=8){const pt=tmp.getPointAtLength(t);XB.push([pt.x,pt.y,cols[k%4],k++])}});
+  tmp.remove();
+  [[300,404,'#c9403a'],[352,398,'#d9a441'],[376,388,'#c9403a'],[318,428,'#d9a441'],[344,418,'#c9403a'],[330,380,'#d9a441'],[362,412,'#b8c4cc']].forEach(([x,y,c])=>{
+    el('line',{x1:x,y1:y-6,x2:x,y2:y-2,stroke:'#6b5a4c','stroke-width':.6},xmas);el('circle',{cx:x,cy:y+1,r:3.6,fill:c},xmas);el('circle',{cx:x-1.2,cy:y,r:1,fill:'#fff',opacity:.7},xmas)});
+  XB.forEach(([x,y,c,i])=>el('circle',{cx:x,cy:y,r:1.7,fill:c,class:'bulb',style:`animation-delay:${-(i*.37)%1.8}s`},xmas));
+  el('path',{d:'M336,330 L338.6,336.4 L345.5,336.8 L340.2,341.2 L342,348 L336,344.2 L330,348 L331.8,341.2 L326.5,336.8 L333.4,336.4Z',fill:'#f4cf6a',stroke:'#c99a35','stroke-width':.6},xmas);
+}
+
 /* fence */
 const fence=g({},svg);
 el('rect',{x:-20,y:500,width:440,height:6,rx:2,fill:'#f4eee6',stroke:'#e2d7cb'},fence);
@@ -299,6 +318,9 @@ const warmL=el('rect',{x:-200,y:-400,width:800,height:1300,fill:'#ffb08a',opacit
 const tintL=el('rect',{x:-200,y:-400,width:800,height:1300,fill:'#1e2346',opacity:0},svg);
 const lampGlow=el('circle',{cx:64,cy:640,r:70,fill:'url(#lampG)',opacity:0},svg);
 const lampCore=el('rect',{x:55,y:632,width:18,height:19,rx:3,fill:'#ffe2b0',opacity:0},svg);
+const xmasGlow=g({transform:'translate(-34,0)',opacity:0},svg);
+if(XMAS){XB.forEach(([x,y,c])=>{el('circle',{cx:x,cy:y,r:5,fill:'#ffcf7a',opacity:.22},xmasGlow);el('circle',{cx:x,cy:y,r:1.6,fill:'#fff3d0',class:'bulb',style:`animation-delay:${-(x*.13)%1.8}s`},xmasGlow)});
+  el('circle',{cx:336,cy:339,r:12,fill:'#ffe08a',opacity:.35},xmasGlow);}
 
 /* ---------- seasons ---------- */
 function camellia(p,x,y,r,open){const f=g({},p);
@@ -364,7 +386,7 @@ function updateScene(){
     // clouds
   const cc=mix(PAL[se].cloud,'#c4cad0',overcast);cloudEls.forEach((c,i)=>{c.setAttribute('fill',mix(cc,'#4b5276',night*.5));c.setAttribute('opacity',(w==='clear'?(i<2?.55:0):.9))});
   // lantern
-  const lit=night>.25?Math.min(1,night):0;lampGlow.setAttribute('opacity',lit*.9);lampCore.setAttribute('opacity',lit*.85);
+  const lit=night>.25?Math.min(1,night):0;lampGlow.setAttribute('opacity',lit*.9);lampCore.setAttribute('opacity',lit*.85);xmasGlow.setAttribute('opacity',lit);
   // snow cover
   const target=w==='snow'?1:0;S.snow+=(target-S.snow)*(target?0.02:0.004);
   snowCover.setAttribute('opacity',S.snow.toFixed(3));treeSnow.setAttribute('opacity',(S.snow*(se==='winter'?1:.5)).toFixed(3));
@@ -469,7 +491,7 @@ const bgc=document.createElement('canvas'),fgc=document.createElement('canvas'),
 bgc.className=fgc.className=ovc.className='pxl';svg.before(bgc);svg.after(fgc);fgc.after(ovc);
 {const kids=[...svg.children],fi=kids.indexOf(foxWrap);
  kids.slice(1,fi).forEach(k=>k.dataset.l='bg');
- const OV=[fog,grayL,warmL,tintL,lampGlow,lampCore];
+ const OV=[fog,grayL,warmL,tintL,lampGlow,lampCore,xmasGlow];
  kids.slice(fi+1).forEach(k=>k.dataset.l=k===snowCover?'bg':OV.includes(k)?'ov':'fg');}  /* snow on the ground lies under her, not over her */
 const pxStyle=document.createElement('style');pxStyle.textContent='#scene [data-l]{visibility:hidden}';document.head.appendChild(pxStyle);
 const XS=new XMLSerializer();let pxBusy=false;
