@@ -158,12 +158,16 @@ function weatherNow(){
     if(c===2||c===3)w='cloudy';else if(c===45||c===48)w='fog';
     else if((c>=51&&c<=67)||(c>=80&&c<=82)||c>=95)w='rain';
     else if((c>=71&&c<=77)||c===85||c===86)w='snow';
-    if(w==='rain'&&season==='winter'&&S.real.temp<=6)w='snow';}
-  if(season==='winter'&&w!=='rain'&&w!=='snow'){const d=la();if(rng(d.y*1000+(d.m-1)*40+d.d)()<.35)w='snow'}
+    if(w==='rain'&&season==='winter'&&S.real.temp<=6)w='snow';
+    if((w==='clear'||w==='cloudy')&&S.real.vis!=null&&S.real.vis<1000)w='fog';}  /* 天气代码常漏报雾，能见度不到 1 公里就算起雾 */
+  if(season==='winter'&&w!=='rain'&&w!=='snow'&&w!=='fog'){const d=la();if(rng(d.y*1000+(d.m-1)*40+d.d)()<.35)w='snow'}
   return w}
 async function fetchWeather(){
   try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=37.323&longitude=-122.032&current=temperature_2m,weather_code&timezone=America%2FLos_Angeles');
     const j=await r.json();S.real={code:j.current.weather_code,temp:j.current.temperature_2m};}catch(e){}
+  /* 能见度单独问，问不到也不影响上面 */
+  try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=37.323&longitude=-122.032&current=visibility&timezone=America%2FLos_Angeles');
+    const j=await r.json();if(S.real&&j.current&&j.current.visibility!=null)S.real.vis=j.current.visibility;}catch(e){}
 }
 const SEASON_CN={spring:'春',summer:'夏',autumn:'秋',winter:'冬'},WEATHER_CN={clear:'晴',cloudy:'阴',rain:'小雨',snow:'下雪',fog:'起雾'};
 function timeCN(h){return h<5?'夜里':h<8?'清晨':h<11?'上午':h<13?'中午':h<17?'下午':h<19.5?'黄昏':'夜里'}
@@ -177,7 +181,7 @@ defs.innerHTML=`
 <radialGradient id="sunG"><stop offset="0" stop-color="#fff8e6"/><stop offset=".35" stop-color="#fff1cf" stop-opacity=".9"/><stop offset="1" stop-color="#fff1cf" stop-opacity="0"/></radialGradient>
 <radialGradient id="moonG"><stop offset="0" stop-color="#f7f4ea" stop-opacity=".7"/><stop offset="1" stop-color="#f7f4ea" stop-opacity="0"/></radialGradient>
 <radialGradient id="lampG"><stop offset="0" stop-color="#ffd9a0" stop-opacity=".75"/><stop offset="1" stop-color="#ffd9a0" stop-opacity="0"/></radialGradient>
-<linearGradient id="fogG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity=".35"/></linearGradient>`;
+<linearGradient id="fogG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".9"/><stop offset=".68" stop-color="#fff" stop-opacity=".45"/><stop offset=".85" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity=".05"/></linearGradient>`;
 
 el('rect',{x:-200,y:-400,width:800,height:1300,fill:'url(#sky)'},svg);
 const stars=g({},svg);{const r=rng(7);for(let i=0;i<46;i++){el('circle',{cx:r()*400,cy:r()*420-120,r:.6+r()*1.1,fill:'#fffbe8',class:'star',style:`animation-delay:${-r()*3}s`},stars)}}
@@ -347,7 +351,7 @@ el('rect',{x:-20,y:497,width:440,height:4,rx:2},snowCover);
 [[60,548,34,6],[110,542,30,6],[150,575,16,4],[345,628,26,5],[372,640,16,4],[64,628,10,2.5],[200,778,60,6],[330,776,50,5],[40,780,40,5]].forEach(([cx,cy,rx,ry])=>el('ellipse',{cx,cy,rx,ry},snowCover));
 
 /* light layers */
-const fog=el('rect',{x:-200,y:300,width:800,height:520,fill:'url(#fogG)',opacity:0},svg);
+const fog=el('rect',{x:-200,y:160,width:800,height:520,fill:'url(#fogG)',opacity:0},svg);
 const grayL=el('rect',{x:-200,y:-400,width:800,height:1300,fill:'#9aa3ad',opacity:0},svg);
 const warmL=el('rect',{x:-200,y:-400,width:800,height:1300,fill:'#ffb08a',opacity:0},svg);
 const tintL=el('rect',{x:-200,y:-400,width:800,height:1300,fill:'#1e2346',opacity:0},svg);
@@ -405,13 +409,13 @@ function updateScene(){
   if(se!==S.season)buildSeason(se);
   const dark=darkAt(h),overcast={clear:0,cloudy:.55,rain:.75,snow:.6,fog:.65}[w];
   let[top,bot]=skyAt(h);const k=overcast*(1-dark/.42*.6);
-  top=mix(top,'#b9c1c9',k);bot=mix(bot,'#d9dde0',k);
+  top=mix(top,w==='fog'?'#e9ecee':'#b9c1c9',k);bot=mix(bot,w==='fog'?'#f4f5f5':'#d9dde0',k);
   $('#sk1').setAttribute('stop-color',top);$('#sk2').setAttribute('stop-color',bot);
   tintL.setAttribute('opacity',dark);
   const warm=(h>=16.8&&h<=19.4)?Math.sin(Math.PI*(h-16.8)/2.6)*.08:(h>=5.6&&h<=7.4)?Math.sin(Math.PI*(h-5.6)/1.8)*.1:0;
   warmL.setAttribute('opacity',warm*(1-overcast));
-  grayL.setAttribute('opacity',overcast*.18);
-  fog.setAttribute('opacity',w==='fog'?.55:0);
+  grayL.setAttribute('opacity',w==='fog'?0:overcast*.18);
+  fog.setAttribute('opacity',w==='fog'?.8*(1-dark/.42*.5):0);
   const night=dark/.42;
   stars.setAttribute('opacity',Math.max(0,night-.2)*(w==='clear'?1:.12));
   // sun & moon
