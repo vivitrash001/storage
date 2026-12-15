@@ -181,7 +181,7 @@ defs.innerHTML=`
 <radialGradient id="sunG"><stop offset="0" stop-color="#fff8e6"/><stop offset=".35" stop-color="#fff1cf" stop-opacity=".9"/><stop offset="1" stop-color="#fff1cf" stop-opacity="0"/></radialGradient>
 <radialGradient id="moonG"><stop offset="0" stop-color="#f7f4ea" stop-opacity=".7"/><stop offset="1" stop-color="#f7f4ea" stop-opacity="0"/></radialGradient>
 <radialGradient id="lampG"><stop offset="0" stop-color="#ffd9a0" stop-opacity=".75"/><stop offset="1" stop-color="#ffd9a0" stop-opacity="0"/></radialGradient>
-<linearGradient id="fogG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".9"/><stop offset=".68" stop-color="#fff" stop-opacity=".45"/><stop offset=".85" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity=".05"/></linearGradient>`;
+<linearGradient id="fogBG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f4f4" stop-opacity=".7"/><stop offset=".55" stop-color="#f3f4f4" stop-opacity=".97"/><stop offset=".85" stop-color="#f3f4f4" stop-opacity=".9"/><stop offset="1" stop-color="#f3f4f4" stop-opacity=".55"/></linearGradient><linearGradient id="fogG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".9"/><stop offset=".68" stop-color="#fff" stop-opacity=".45"/><stop offset=".85" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity=".05"/></linearGradient>`;
 
 el('rect',{x:-200,y:-400,width:800,height:1300,fill:'url(#sky)'},svg);
 const stars=g({},svg);{const r=rng(7);for(let i=0;i<46;i++){el('circle',{cx:r()*400,cy:r()*420-120,r:.6+r()*1.1,fill:'#fffbe8',class:'star',style:`animation-delay:${-r()*3}s`},stars)}}
@@ -289,7 +289,7 @@ el('path',{d:'M-18,0 Q-16,13 0,14 Q16,13 18,0 Q0,6 -18,0Z',fill:'#f8f0ea',stroke
 /* fox: picture sprites drawn by 诺亚, two forms (狐狸 / 狐狸姑娘). 512px canvas, feet at y=466. */
 const FOXDIR='lib/fox/';
 const FORMS={fox:{s:.5,head:[312,172]},doll:{s:.62,head:[270,115]}};
-const HAT={"fox":{"sleepy":[-80,40],"angry":[44,90],"bored-stretch":[32,110],"doze":[28,144],"eating-01":[52,38],"eating-02":[58,84],"eating-03":[30,38],"full":[-28,30],"happy":[-28,12],"hungry":[20,170],"idle-gaze":[0,-2],"nose-pick":[-18,6],"sad":[8,12],"shy-blush":[-6,30],"sleep":[-11,99],"snow-pounce-01":[-18,4],"snow-pounce-02":[28,10],"snow-pounce-03":null,"snow-pounce-04":[-16,16],"standing":[0,0],"stretch-yawn-01":[-8,68],"stretch-yawn-02":[-24,116],"stretch-yawn-03":[-10,68],"watch-bowl":[20,12]},"doll":{"sleepy":[-30,60],"lie-down":[-120,185],"lie-nose-pick":[-75,150],"angry":[0,0],"bored-stretch":[-18,-8],"doze":[8,76],"eating-01":[2,16],"eating-02":[2,30],"eating-03":[2,16],"full":[-4,28],"happy":[0,0],"hungry":[-38,178],"idle-gaze":[0,0],"nose-pick":[0,0],"sad":[2,8],"shy-blush":[-4,2],"sleep":[-26,100],"snow-pounce-01":[-12,14],"snow-pounce-02":[-28,18],"snow-pounce-03":null,"snow-pounce-04":[-4,18],"standing":[0,0],"stretch-yawn-01":[-2,-8],"stretch-yawn-02":[-2,-10],"stretch-yawn-03":[-2,-8],"watch-bowl":[0,42]}};
+const HAT={"fox":{"speechless":[0,0],"sleepy":[-80,40],"angry":[44,90],"bored-stretch":[32,110],"doze":[28,144],"eating-01":[52,38],"eating-02":[58,84],"eating-03":[30,38],"full":[-28,30],"happy":[-28,12],"hungry":[20,170],"idle-gaze":[0,-2],"nose-pick":[-18,6],"sad":[8,12],"shy-blush":[-6,30],"sleep":[-11,99],"snow-pounce-01":[-18,4],"snow-pounce-02":[28,10],"snow-pounce-03":null,"snow-pounce-04":[-16,16],"standing":[0,0],"stretch-yawn-01":[-8,68],"stretch-yawn-02":[-24,116],"stretch-yawn-03":[-10,68],"watch-bowl":[20,12]},"doll":{"sleepy":[-30,60],"lie-down":[-120,185],"lie-nose-pick":[-75,150],"angry":[0,0],"bored-stretch":[-18,-8],"doze":[8,76],"eating-01":[2,16],"eating-02":[2,30],"eating-03":[2,16],"full":[-4,28],"happy":[0,0],"hungry":[-38,178],"idle-gaze":[0,0],"nose-pick":[0,0],"sad":[2,8],"shy-blush":[-4,2],"sleep":[-26,100],"snow-pounce-01":[-12,14],"snow-pounce-02":[-28,18],"snow-pounce-03":null,"snow-pounce-04":[-4,18],"standing":[0,0],"stretch-yawn-01":[-2,-8],"stretch-yawn-02":[-2,-10],"stretch-yawn-03":[-2,-8],"watch-bowl":[0,42]}};
 /* a few of 狐狸姑娘's sitting pictures were drawn smaller; scale them up around her feet so she stays one size */
 const KS={fox:{sleep:1.25,sleepy:.88},doll:{sleepy:.8,'lie-nose-pick':.8,'eating-01':1.2,'eating-02':1.2,'eating-03':1.2,full:1.2,sad:1.25,sleep:1.25,'watch-bowl':1.1,doze:1.05,'snow-pounce-01':.95,'snow-pounce-02':.95,'snow-pounce-03':.95,'snow-pounce-04':.95}};
 const ONE=n=>({f:[[n]]});
@@ -305,8 +305,10 @@ function frames(form,m){
     case 'shy':return ONE('shy-blush');
     case 'bored':return ONE('bored-stretch');
     case 'ponder':return ONE(form==='doll'?'lie-nose-pick':'nose-pick');  /* 抠鼻子：姑娘趴着抠 */
-    case 'meh':return ONE('nose-pick');  /* 无语：站着抠鼻子那张 */
+    case 'meh':return ONE(form==='doll'?'nose-pick':'speechless');  /* 无语：姑娘是站着抠鼻子那张，小狐狸是诺亚画的半眯眼 */
     default:return ONE(m)}}  /* angry sad full happy sleep hungry: same file name */
+/* 大雾：一层厚白雾放在嘁嘁身后，把远处的树和篱笆吞掉；她自己不被盖住 */
+const fogBack=el('rect',{x:-200,y:-40,width:800,height:640,fill:'url(#fogBG)',opacity:0},svg);
 const foxWrap=g({transform:'translate(178,688) scale(1.12)',id:'foxWrapG'},svg);
 const fox=g({id:'fox',class:'m-idle'},foxWrap);
 const foxPos=g({},fox),foxB=g({class:'breath'},foxPos);
@@ -415,7 +417,7 @@ function updateScene(){
   const warm=(h>=16.8&&h<=19.4)?Math.sin(Math.PI*(h-16.8)/2.6)*.08:(h>=5.6&&h<=7.4)?Math.sin(Math.PI*(h-5.6)/1.8)*.1:0;
   warmL.setAttribute('opacity',warm*(1-overcast));
   grayL.setAttribute('opacity',w==='fog'?0:overcast*.18);
-  fog.setAttribute('opacity',w==='fog'?.8*(1-dark/.42*.5):0);
+  fog.setAttribute('opacity',w==='fog'?.35*(1-dark/.42*.5):0);fogBack.setAttribute('opacity',w==='fog'?1:0);
   const night=dark/.42;
   stars.setAttribute('opacity',Math.max(0,night-.2)*(w==='clear'?1:.12));
   // sun & moon
@@ -428,7 +430,7 @@ function updateScene(){
     // clouds
   const cc=mix(PAL[se].cloud,'#c4cad0',overcast);cloudEls.forEach((c,i)=>{c.setAttribute('fill',mix(cc,'#4b5276',night*.5));c.setAttribute('opacity',(w==='fog'?0:w==='clear'?(i<2?.55:0):.9))});  /* 雾天整片白，没有一朵朵的云 */
   // lantern
-  const lit=night>.25?Math.min(1,night):0;lampGlow.setAttribute('opacity',lit*.9);lampCore.setAttribute('opacity',lit*.85);xmasGlow.setAttribute('opacity',lit);glowUses.forEach(v=>v.setAttribute('opacity',lit));
+  const lit=night>.25?Math.min(1,night):0;lampGlow.setAttribute('opacity',lit*.9);lampCore.setAttribute('opacity',lit*.85);const xl=lit*(w==='fog'?.45:1);xmasGlow.setAttribute('opacity',xl);glowUses.forEach(v=>v.setAttribute('opacity',xl));  /* 雾里的灯只剩一团晕 */
   // snow cover
   const target=w==='snow'?1:0;S.snow+=(target-S.snow)*(target?0.02:0.004);
   snowCover.setAttribute('opacity',S.snow.toFixed(3));treeSnow.setAttribute('opacity',(S.snow*(se==='winter'?1:.5)).toFixed(3));extraSnow.forEach(x=>x.setAttribute('opacity',(S.snow*(se==='winter'?1:.5)).toFixed(3)));
