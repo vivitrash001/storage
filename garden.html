@@ -152,6 +152,7 @@ function hourNow(){if(S.ov.time!=='auto')return{dawn:6.4,day:12,dusk:18.4,night:
 function seasonNow(){if(S.ov.season!=='auto')return S.ov.season;const m=la().m;return m>=3&&m<=5?'spring':m>=6&&m<=8?'summer':m>=9&&m<=11?'autumn':'winter'}
 function weatherNow(){
   if(S.ov.weather!=='auto')return S.ov.weather;
+  {const d=la();if(d.m===12&&(d.d===24||d.d===25))return 'snow'}  /* 圣诞两天院子下雪，不管湾区天气 */
   let w='clear';const season=seasonNow();
   if(S.real){const c=S.real.code;
     if(c===2||c===3)w='cloudy';else if(c===45||c===48)w='fog';
