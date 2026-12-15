@@ -93,7 +93,7 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;i
   <div id="bubble"></div>
 
   <div class="ring" id="menu">
-    <div class="panel" id="panel"><div class="seg"><button class="on" data-seg="L">喂食</button><button data-seg="R">心情</button></div><div class="scr"><div class="col" id="colL"><button class="rb" data-food="🐟" style="background:#f8e3dc"><i>🐟</i><span>小鱼干</span></button><button class="rb" data-food="🍓" style="background:#f6e0e6"><i>🍓</i><span>莓果</span></button><button class="rb" data-food="🍙" style="background:#efe9dc"><i>🍙</i><span>饭团</span></button><button class="rb" data-food="🍠" style="background:#f3e5d3"><i>🍠</i><span>烤红薯</span></button><button class="rb" data-food="🥛" style="background:#e7ecf3"><i>🥛</i><span>牛奶</span></button><button class="rb" data-food="🍪" style="background:#f1e6dc"><i>🍪</i><span>小饼干</span></button></div><div class="col" id="colR" hidden><button class="rb" data-mood="happy" style="background:#f7e2e8"><i>🌸</i><span>开心</span></button><button class="rb" data-mood="shy" style="background:#f8e0e2"><i>😳</i><span>害羞</span></button><button class="rb" data-mood="angry" style="background:#f6dcd6"><i>💢</i><span>生气</span></button><button class="rb" data-mood="sad" style="background:#dfe6f3"><i>🥺</i><span>委屈</span></button><button class="rb" data-mood="daze" style="background:#e8e4f1"><i>☁️</i><span>发呆</span></button><button class="rb" data-mood="ponder" style="background:#efe6dc"><i>👃</i><span>抠鼻子</span></button><button class="rb" data-mood="sleepy" style="background:#e4e2ef"><i>😪</i><span>困困</span></button><button class="rb" data-mood="stretch" style="background:#f3ecd9"><i>🌙</i><span>伸懒腰</span></button><button class="rb" data-mood="bored" style="background:#e9eee0"><i>🥱</i><span>无聊</span></button><button class="rb" data-mood="lie" style="background:#e2ebe6"><i>💤</i><span>趴着睡</span></button></div></div></div>
+    <div class="panel" id="panel"><div class="seg"><button class="on" data-seg="L">喂食</button><button data-seg="R">心情</button></div><div class="scr"><div class="col" id="colL"><button class="rb" data-food="🐟" style="background:#f8e3dc"><i>🐟</i><span>小鱼干</span></button><button class="rb" data-food="🍓" style="background:#f6e0e6"><i>🍓</i><span>莓果</span></button><button class="rb" data-food="🍙" style="background:#efe9dc"><i>🍙</i><span>饭团</span></button><button class="rb" data-food="🍠" style="background:#f3e5d3"><i>🍠</i><span>烤红薯</span></button><button class="rb" data-food="🥛" style="background:#e7ecf3"><i>🥛</i><span>牛奶</span></button><button class="rb" data-food="🍪" style="background:#f1e6dc"><i>🍪</i><span>小饼干</span></button></div><div class="col" id="colR" hidden><button class="rb" data-mood="happy" style="background:#f7e2e8"><i>🌸</i><span>开心</span></button><button class="rb" data-mood="shy" style="background:#f8e0e2"><i>😳</i><span>害羞</span></button><button class="rb" data-mood="angry" style="background:#f6dcd6"><i>💢</i><span>生气</span></button><button class="rb" data-mood="sad" style="background:#dfe6f3"><i>🥺</i><span>委屈</span></button><button class="rb" data-mood="daze" style="background:#e8e4f1"><i>☁️</i><span>发呆</span></button><button class="rb" data-mood="ponder" style="background:#efe6dc"><i>👃</i><span>抠鼻子</span></button><button class="rb" data-mood="meh" style="background:#e6e6e2"><i>😑</i><span>无语</span></button><button class="rb" data-mood="sleepy" style="background:#e4e2ef"><i>😪</i><span>困困</span></button><button class="rb" data-mood="stretch" style="background:#f3ecd9"><i>🌙</i><span>伸懒腰</span></button><button class="rb" data-mood="bored" style="background:#e9eee0"><i>🥱</i><span>无聊</span></button><button class="rb" data-mood="lie" style="background:#e2ebe6"><i>💤</i><span>趴着睡</span></button></div></div></div>
     <div id="colB"><div class="pills"><button class="pill day" data-pat="1">🤍 摸摸头</button><button class="pill night" data-night="pat">🤍 摸摸头</button><button class="pill night" data-night="wake">☀️ 叫醒一会儿</button></div><div id="foxInfo"></div></div>
   </div>
 
@@ -300,8 +300,8 @@ function frames(form,m){
     case 'pounce':return{f:[['snow-pounce-01',800],['snow-pounce-02',600],['snow-pounce-03',1600],['snow-pounce-04',1700],['standing']]};
     case 'shy':return ONE('shy-blush');
     case 'bored':return ONE('bored-stretch');
-    case 'ponder':return ONE('nose-pick');
-    case 'loaf':return ONE(form==='doll'?'lie-nose-pick':'nose-pick');  /* 闲久了趴下抠一下 */
+    case 'ponder':return ONE(form==='doll'?'lie-nose-pick':'nose-pick');  /* 抠鼻子：姑娘趴着抠 */
+    case 'meh':return ONE('nose-pick');  /* 无语：站着抠鼻子那张 */
     default:return ONE(m)}}  /* angry sad full happy sleep hungry: same file name */
 const foxWrap=g({transform:'translate(178,688) scale(1.12)',id:'foxWrapG'},svg);
 const fox=g({id:'fox',class:'m-idle'},foxWrap);
@@ -314,7 +314,7 @@ const foxHit=el('rect',{fill:'transparent',style:'pointer-events:all'},fox);
 let curForm=null,anim={t:0,i:0,seq:null,mood:null};
 function form(){return ST.form==='doll'?'doll':'fox'}
 const loaded=new Set();
-function preload(f){if(loaded.has(f))return;loaded.add(f);const names=new Set();for(const m of['idle','daze','lie','peckish','eat','stretch','pounce','shy','bored','ponder','loaf','sleepy','angry','sad','full','happy','sleep','hungry'])for(const x of frames(f,m).f)names.add(x[0]);names.add('hat');for(const n of names){const i=new Image();i.src=FOXDIR+f+'/'+n+'.png'}}
+function preload(f){if(loaded.has(f))return;loaded.add(f);const names=new Set();for(const m of['idle','daze','lie','peckish','eat','stretch','pounce','shy','bored','ponder','meh','sleepy','angry','sad','full','happy','sleep','hungry'])for(const x of frames(f,m).f)names.add(x[0]);names.add('hat');for(const n of names){const i=new Image();i.src=FOXDIR+f+'/'+n+'.png'}}
 function showFrame(name){const f=form(),F=FORMS[f];
   foxImg.setAttribute('href',FOXDIR+f+'/'+name+'.png');
   const k=(KS[f]||{})[name]||1;frameG.setAttribute('transform',k===1?'':`translate(256,466) scale(${k}) translate(-256,-466)`);
@@ -460,7 +460,7 @@ const FX=(()=>{const c=$('#fx'),x=c.getContext('2d');let W=0,H=0,dpr=1,cur='',P=
   requestAnimationFrame(frame);return{mode}})();
 
 /* ---------- fox brain ---------- */
-const LINES={idle:['嗯？','今天也在这里～','（歪头）'],angry:['哼！','不理你了！','生气了！'],sad:['呜……','委屈巴巴……','没人陪我……'],full:['好饱～','嗝。','肚子圆圆的'],daze:['……','云好软','（在想事情）'],happy:['嘿嘿～','开心！','喜欢你'],lie:['呼……','（打了个小盹）'],sleep:['呼……','zzz……'],stretch:['嗯——','伸～懒～腰'],hungry:['饿……','肚子咕咕叫','呜……碗是空的'],peckish:['（盯着碗）','碗空空的…','有点饿了'],eat:['吧唧吧唧','好吃！'],pounce:['雪！','（踩踩）','嘿——！'],shy:['（脸红）','……嗯','别看啦'],bored:['好无聊～','（伸胳膊）'],ponder:['（若有所思）','嗯……'],sleepy:['（揉眼睛）','好困……','呼啊——'],loaf:['（翘脚）','嗯……','（若有所思）']};
+const LINES={idle:['嗯？','今天也在这里～','（歪头）'],angry:['哼！','不理你了！','生气了！'],sad:['呜……','委屈巴巴……','没人陪我……'],full:['好饱～','嗝。','肚子圆圆的'],daze:['……','云好软','（在想事情）'],happy:['嘿嘿～','开心！','喜欢你'],lie:['呼……','（打了个小盹）'],sleep:['呼……','zzz……'],stretch:['嗯——','伸～懒～腰'],hungry:['饿……','肚子咕咕叫','呜……碗是空的'],peckish:['（盯着碗）','碗空空的…','有点饿了'],eat:['吧唧吧唧','好吃！'],pounce:['雪！','（踩踩）','嘿——！'],shy:['（脸红）','……嗯','别看啦'],bored:['好无聊～','（伸胳膊）'],ponder:['（若有所思）','嗯……'],sleepy:['（揉眼睛）','好困……','呼啊——'],meh:['……','（无语）','行吧']};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 let bubbleT=0;
 function say(t,ms=2600){const b=$('#bubble');b.textContent=t;placeBubble();b.classList.add('on');clearTimeout(bubbleT);bubbleT=setTimeout(()=>b.classList.remove('on'),ms)}
@@ -477,8 +477,7 @@ function brain(){
   if(hl===2){if(S.mood!=='hungry'){setMood('hungry');say(pick(LINES.hungry))}return}
   if(S.mood==='hungry'||S.mood==='stretch'||S.mood==='pounce'||S.mood==='eat'||S.mood==='sleep'||now>S.nextAuto){
     const r=Math.random();let m=r<.5?'idle':r<.68?'daze':r<.8?'stretch':r<.92?'lie':'happy';
-    if(m==='idle'&&Math.random()<.35)m=Math.random()<.5?'bored':'ponder';
-    if(m==='ponder'&&form()==='doll'&&Math.random()<.5)m='loaf';
+    if(m==='idle'&&Math.random()<.35){const x=Math.random();m=x<.4?'bored':x<.75?'ponder':'meh'}
     if(m!=='pounce'&&m!=='stretch'&&Math.random()<(isNight(h)?.6:h>=22?.25:0))m='sleepy';  /* 夜里被叫醒、或快到睡觉的点：揉眼睛 */
     if(S.snow>.3&&hl===0&&S.mood!=='pounce'&&Math.random()<.3)m='pounce';
     if(hl===1&&Math.random()<.6)m='peckish';
