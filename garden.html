@@ -421,12 +421,12 @@ function updateScene(){
   // sun & moon
   const sunVis=h>=5.8&&h<=19;const st=(h-5.8)/13.2;
   const sx=30+340*st,sy=400-290*Math.sin(Math.PI*st);
-  [sun,sunGlow].forEach(e=>{e.setAttribute('cx',sx);e.setAttribute('cy',sy);e.setAttribute('opacity',sunVis?(1-overcast*.85):0)});
+  [sun,sunGlow].forEach(e=>{e.setAttribute('cx',sx);e.setAttribute('cy',sy);e.setAttribute('opacity',sunVis&&w!=='fog'?(1-overcast*.85):0)});  /* 大雾看不见太阳 */
   const mh=h>=18.5?h-18.5:h+5.5,mt=mh/12.5;const mx=30+340*mt,my=400-290*Math.sin(Math.PI*Math.min(1,mt));
   moon.setAttribute('transform',`translate(${mx},${my})`);moonGlow.setAttribute('cx',mx);moonGlow.setAttribute('cy',my);
-  const mo=(night>.3&&!(h>=6&&h<=18.5))?(1-overcast*.8):0;moon.setAttribute('opacity',mo);moonGlow.setAttribute('opacity',mo);
+  const mo=(night>.3&&!(h>=6&&h<=18.5)&&w!=='fog')?(1-overcast*.8):0;moon.setAttribute('opacity',mo);moonGlow.setAttribute('opacity',mo);
     // clouds
-  const cc=mix(PAL[se].cloud,'#c4cad0',overcast);cloudEls.forEach((c,i)=>{c.setAttribute('fill',mix(cc,'#4b5276',night*.5));c.setAttribute('opacity',(w==='clear'?(i<2?.55:0):.9))});
+  const cc=mix(PAL[se].cloud,'#c4cad0',overcast);cloudEls.forEach((c,i)=>{c.setAttribute('fill',mix(cc,'#4b5276',night*.5));c.setAttribute('opacity',(w==='fog'?0:w==='clear'?(i<2?.55:0):.9))});  /* 雾天整片白，没有一朵朵的云 */
   // lantern
   const lit=night>.25?Math.min(1,night):0;lampGlow.setAttribute('opacity',lit*.9);lampCore.setAttribute('opacity',lit*.85);xmasGlow.setAttribute('opacity',lit);glowUses.forEach(v=>v.setAttribute('opacity',lit));
   // snow cover
