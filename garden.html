@@ -299,7 +299,8 @@ function frames(form,m){
     case 'pounce':return{f:[['snow-pounce-01',800],['snow-pounce-02',600],['snow-pounce-03',1600],['snow-pounce-04',1700],['standing']]};
     case 'shy':return ONE('shy-blush');
     case 'bored':return ONE('bored-stretch');
-    case 'ponder':return ONE(form==='doll'&&Math.random()<.5?'lie-nose-pick':'nose-pick');
+    case 'ponder':return ONE('nose-pick');
+    case 'loaf':return ONE(form==='doll'?'lie-nose-pick':'nose-pick');  /* 闲久了趴下抠一下 */
     default:return ONE(m)}}  /* angry sad full happy sleep hungry: same file name */
 const foxWrap=g({transform:'translate(178,688) scale(1.12)',id:'foxWrapG'},svg);
 const fox=g({id:'fox',class:'m-idle'},foxWrap);
@@ -312,7 +313,7 @@ const foxHit=el('rect',{fill:'transparent',style:'pointer-events:all'},fox);
 let curForm=null,anim={t:0,i:0,seq:null,mood:null};
 function form(){return ST.form==='doll'?'doll':'fox'}
 const loaded=new Set();
-function preload(f){if(loaded.has(f))return;loaded.add(f);const names=new Set();for(const m of['idle','daze','lie','peckish','eat','stretch','pounce','shy','bored','ponder','angry','sad','full','happy','sleep','hungry'])for(const x of frames(f,m).f)names.add(x[0]);names.add('hat');if(f==='doll')names.add('lie-nose-pick');for(const n of names){const i=new Image();i.src=FOXDIR+f+'/'+n+'.png'}}
+function preload(f){if(loaded.has(f))return;loaded.add(f);const names=new Set();for(const m of['idle','daze','lie','peckish','eat','stretch','pounce','shy','bored','ponder','loaf','angry','sad','full','happy','sleep','hungry'])for(const x of frames(f,m).f)names.add(x[0]);names.add('hat');for(const n of names){const i=new Image();i.src=FOXDIR+f+'/'+n+'.png'}}
 function showFrame(name){const f=form(),F=FORMS[f];
   foxImg.setAttribute('href',FOXDIR+f+'/'+name+'.png');
   const k=(KS[f]||{})[name]||1;frameG.setAttribute('transform',k===1?'':`translate(256,466) scale(${k}) translate(-256,-466)`);
@@ -458,7 +459,7 @@ const FX=(()=>{const c=$('#fx'),x=c.getContext('2d');let W=0,H=0,dpr=1,cur='',P=
   requestAnimationFrame(frame);return{mode}})();
 
 /* ---------- fox brain ---------- */
-const LINES={idle:['嗯？','今天也在这里～','（歪头）'],angry:['哼！','不理你了！','生气了！'],sad:['呜……','委屈巴巴……','没人陪我……'],full:['好饱～','嗝。','肚子圆圆的'],daze:['……','云好软','（在想事情）'],happy:['嘿嘿～','开心！','喜欢你'],lie:['呼……','（打了个小盹）'],sleep:['呼……','zzz……'],stretch:['嗯——','伸～懒～腰'],hungry:['饿……','肚子咕咕叫','呜……碗是空的'],peckish:['（盯着碗）','碗空空的…','有点饿了'],eat:['吧唧吧唧','好吃！'],pounce:['雪！','（踩踩）','嘿——！'],shy:['（脸红）','……嗯','别看啦'],bored:['好无聊～','（伸胳膊）'],ponder:['（若有所思）','嗯……']};
+const LINES={idle:['嗯？','今天也在这里～','（歪头）'],angry:['哼！','不理你了！','生气了！'],sad:['呜……','委屈巴巴……','没人陪我……'],full:['好饱～','嗝。','肚子圆圆的'],daze:['……','云好软','（在想事情）'],happy:['嘿嘿～','开心！','喜欢你'],lie:['呼……','（打了个小盹）'],sleep:['呼……','zzz……'],stretch:['嗯——','伸～懒～腰'],hungry:['饿……','肚子咕咕叫','呜……碗是空的'],peckish:['（盯着碗）','碗空空的…','有点饿了'],eat:['吧唧吧唧','好吃！'],pounce:['雪！','（踩踩）','嘿——！'],shy:['（脸红）','……嗯','别看啦'],bored:['好无聊～','（伸胳膊）'],ponder:['（若有所思）','嗯……'],loaf:['（翘脚）','嗯……','（若有所思）']};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 let bubbleT=0;
 function say(t,ms=2600){const b=$('#bubble');b.textContent=t;placeBubble();b.classList.add('on');clearTimeout(bubbleT);bubbleT=setTimeout(()=>b.classList.remove('on'),ms)}
@@ -476,6 +477,7 @@ function brain(){
   if(S.mood==='hungry'||S.mood==='stretch'||S.mood==='pounce'||S.mood==='eat'||S.mood==='sleep'||now>S.nextAuto){
     const r=Math.random();let m=r<.5?'idle':r<.68?'daze':r<.8?'stretch':r<.92?'lie':'happy';
     if(m==='idle'&&Math.random()<.35)m=Math.random()<.5?'bored':'ponder';
+    if(m==='ponder'&&form()==='doll'&&Math.random()<.5)m='loaf';
     if(S.snow>.3&&hl===0&&S.mood!=='pounce'&&Math.random()<.3)m='pounce';
     if(hl===1&&Math.random()<.6)m='peckish';
     setMood(m);S.nextAuto=now+(m==='stretch'?5000:m==='pounce'?7000:45000+Math.random()*45000);
