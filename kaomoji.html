@@ -278,11 +278,18 @@ async function loadMine(){
   }catch(e){}
   render();
 }
-async function saveMine(msg){
+/* op = 这次要做的改动（加一个/删一个）。如果文件在别处被改过（比如 Ridge 往里加了），先拿最新的，再把这次的改动重新做一遍，然后存。 */
+async function saveMine(msg,op){
   if(!token)throw new Error('这台设备还没在小仓管里登录（设置里放钥匙），存不了');
-  const body={message:msg+'（颜文字库）',content:b64e(JSON.stringify(mine,null,1)+'\n')};if(fileSha)body.sha=fileSha;
-  const r=await fetch(`https://api.github.com/repos/${REPO}/contents/${FILE}`,{method:'PUT',headers:{Authorization:'Bearer '+token,'X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'},body:JSON.stringify(body)});
-  const j=await r.json();if(!r.ok)throw new Error(j.message||r.status);fileSha=j.content.sha;
+  for(let tries=0;;tries++){
+    const body={message:msg+'（颜文字库）',content:b64e(JSON.stringify(mine,null,1)+'\n')};if(fileSha)body.sha=fileSha;
+    const r=await fetch(`https://api.github.com/repos/${REPO}/contents/${FILE}`,{method:'PUT',headers:{Authorization:'Bearer '+token,'X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'},body:JSON.stringify(body)});
+    const j=await r.json();if(r.ok){fileSha=j.content.sha;return}
+    const stale=r.status===409||/does not match|sha/i.test(j.message||'');
+    if(!stale||tries>=2||!op)throw new Error(j.message||r.status);
+    const g=await fetch(`https://api.github.com/repos/${REPO}/contents/${FILE}`,{headers:{Authorization:'Bearer '+token,'X-GitHub-Api-Version':'2022-11-28'},cache:'no-store'});
+    if(g.status===404){mine=op([]);fileSha=null}else{const f=await g.json();fileSha=f.sha;mine=op(JSON.parse(b64d(f.content)))}
+  }
 }
 const TAGS=['常用','我的','开心','凶','拽','嘻嘻','啧','无语','生气','委屈','哭','害羞','抱抱','亲亲','坏笑','无奈','震惊','困','晚安','好吃','加油','躺平','猫','狐狸'];
 let tag='';
@@ -309,11 +316,11 @@ $('q').oninput=()=>{tag='';renderTags();render()};
 $('add').onclick=()=>{$('nk').value='';$('nt').value=$('q').value.trim();$('dnote').textContent=token?'会存进 GitHub，手机电脑都看得到。':'这台设备还没在小仓管里放钥匙，存不了。先去小仓管「设置」。';$('dlg').showModal();setTimeout(()=>$('nk').focus(),50)};
 $('cancel').onclick=()=>$('dlg').close();
 $('save').onclick=async()=>{const k=$('nk').value.trim(),t=$('nt').value.trim().split(/[\s,，、]+/).filter(Boolean);if(!k)return;
-  const old=mine.slice();mine=mine.filter(m=>m.k!==k);mine.unshift({k,t:t.length?t:['我的']});$('save').disabled=true;
-  try{await saveMine('加颜文字 '+k);$('dlg').close();toast('存好了 '+k);render()}catch(e){mine=old;$('dnote').textContent='没存上：'+e.message}
+  const old=mine.slice(),op=l=>{l=l.filter(m=>m.k!==k);l.unshift({k,t:t.length?t:['我的']});return l};mine=op(mine);$('save').disabled=true;
+  try{await saveMine('加颜文字 '+k,op);$('dlg').close();toast('存好了 '+k);render()}catch(e){mine=old;$('dnote').textContent='没存上：'+e.message}
   $('save').disabled=false};
-async function delMine(m){if(!confirm(`删掉 ${m.k}？`))return;const old=mine.slice();mine=mine.filter(x=>x.k!==m.k);render();
-  try{await saveMine('删颜文字 '+m.k);toast('删好了')}catch(e){mine=old;render();toast('没删成：'+e.message)}}
+async function delMine(m){if(!confirm(`删掉 ${m.k}？`))return;const old=mine.slice(),op=l=>l.filter(x=>x.k!==m.k);mine=op(mine);render();
+  try{await saveMine('删颜文字 '+m.k,op);toast('删好了')}catch(e){mine=old;render();toast('没删成：'+e.message)}}
 $('edit').onclick=()=>{const on=document.body.classList.toggle('editing');$('edit').textContent=on?'完成':'整理';if(on)toast('点你自己加的那些可以删掉')};
 const PY={'啧':'ze','无语':'wuyu','委屈':'weiqu','嘟嘴':'duzui','不开心':'bukaixin','哼':'heng','小狗':'xiaogou','害羞':'haixiu','乖':'guai','可爱':'keai','撒娇':'sajiao','呜':'wu','脸红':'lianhong','嘿嘿':'heihei','闭眼':'biyan','激动':'jidong','啊啊':'aa','开心':'kaixin','满足':'manzu','微笑':'weixiao','抠鼻子':'koubizi','斜眼':'xieyan','挠头':'naotou','被夸':'beikua','尖叫':'jianjiao','憋':'bie','生气':'shengqi','哭':'ku','抱抱':'baobao','亲亲':'qinqin','晚安':'wanan','困':'kun','坏笑':'huaixiao','无奈':'wunai','震惊':'zhenjing','猫':'mao','狐狸':'huli','睡觉':'shuijiao','好吃':'haochi','加油':'jiayou','喜欢':'xihuan'};
 function gboardText(list){const seen=new Set(),lines=['# Gboard Dictionary version:1'];
