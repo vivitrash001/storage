@@ -532,12 +532,13 @@ $$('#settings .opt').forEach(o=>o.onclick=e=>{e.stopPropagation();const k=o.pare
    The scenery is still drawn as SVG (hidden), and a few times a second it is rendered small
    (one canvas pixel = PX viewBox units) into two canvases that the browser scales up without smoothing.
    bgc = everything behind the fox; fgc = flower bed in front of her; ovc = light / fog / night tints (no outline, no recolour). */
-const bgc=document.createElement('canvas'),fgc=document.createElement('canvas'),ovc=document.createElement('canvas');
-bgc.className=fgc.className=ovc.className='pxl';svg.before(bgc);svg.after(fgc);fgc.after(ovc);
+const bgc=document.createElement('canvas'),glc=document.createElement('canvas'),fgc=document.createElement('canvas'),ovc=document.createElement('canvas');
+bgc.className=glc.className=fgc.className=ovc.className='pxl';svg.before(bgc);svg.after(fgc);fgc.after(ovc);ovc.after(glc);  /* glc = 树上灯的光晕：在最上层才亮，但把她的身形抠掉，不穿过她的头 */
+const cutCache={};function cutImg(src){return cutCache[src]||(cutCache[src]=Object.assign(new Image(),{src}))}
 {const kids=[...svg.children],fi=kids.indexOf(foxWrap);
  kids.slice(1,fi).forEach(k=>k.dataset.l='bg');
- const OV=[fog,grayL,warmL,tintL,lampGlow,lampCore,xmasGlow,...glowUses];
- kids.slice(fi+1).forEach(k=>k.dataset.l=k===snowCover?'bg':OV.includes(k)?'ov':'fg');}  /* snow on the ground lies under her, not over her */
+ const OV=[fog,grayL,warmL,tintL,lampGlow,lampCore],GL=[xmasGlow,...glowUses];
+ kids.slice(fi+1).forEach(k=>k.dataset.l=k===snowCover?'bg':GL.includes(k)?'gl':OV.includes(k)?'ov':'fg');}  /* snow on the ground lies under her, not over her */
 const pxStyle=document.createElement('style');pxStyle.textContent='#scene [data-l]{visibility:hidden}';document.head.appendChild(pxStyle);
 const XS=new XMLSerializer();let pxBusy=false;
 function pxRender(){if(pxBusy||document.hidden)return;
@@ -551,10 +552,11 @@ function pxRender(){if(pxBusy||document.hidden)return;
   /* bake the running CSS animations (twinkling stars, drifting clouds) into the copy */
   const ls=svg.querySelectorAll('.star,.drift'),cs=cl.querySelectorAll('.star,.drift');
   ls.forEach((e,k)=>{const c=getComputedStyle(e);cs[k].setAttribute('style','opacity:'+c.opacity+(e.classList.contains('drift')?';transform:'+c.transform:''))});
-  const jobs=[['bg',bgc],['fg',fgc],['ov',ovc]];pxBusy=true;let left=jobs.length;
+  const jobs=[['bg',bgc],['gl',glc],['fg',fgc],['ov',ovc]];pxBusy=true;let left=jobs.length;
   for(const[l,cv]of jobs){const c2=cl.cloneNode(true);c2.querySelectorAll('[data-l]').forEach(e=>{if(e.dataset.l!==l)e.remove()});
     const img=new Image();img.onload=img.onerror=()=>{if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
-      const x=cv.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,w,h);try{x.drawImage(img,0,0,w,h);if(l!=='ov')pxOutline(x,w,h)}catch(e){}if(--left===0)pxBusy=false};
+      const x=cv.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,w,h);try{x.drawImage(img,0,0,w,h);if(l==='bg'||l==='fg')pxOutline(x,w,h);
+        if(l==='gl'){x.globalCompositeOperation='destination-out';for(const e of[foxImg,hatImg]){if(e.style.display==='none')continue;const im=cutImg(e.getAttribute('href'));if(!im.complete||!im.naturalWidth)continue;const r=e.getBoundingClientRect();x.drawImage(im,(r.left-st.left)*w/st.width,(r.top-st.top)*h/st.height,r.width*w/st.width,r.height*h/st.height)}x.globalCompositeOperation='source-over'}}catch(e){}if(--left===0)pxBusy=false};
     img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(XS.serializeToString(c2))}}
 /* 1-pixel dark outline on the darker side of every clear edge, like hand-made pixel art.
    (Some browsers refuse to read back an SVG drawn into a canvas; then the scenery simply has no outline.) */
